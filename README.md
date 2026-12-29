@@ -41,11 +41,13 @@
 
 **ChatGPT 等对话助手**　提供 [START.md](START.md) 和任务，或上传打包后的纯文本文件。先看当次结果，再决定是否保存。当前助手不支持写入时，用它给出的短文本合并个人指令。
 
-**WorkBuddy**　可以尝试在技能管理中上传 [Skill 压缩包](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/ai-setup.zip)，在新任务中选用。GitHub 连接成功只说明连接器已接入。若无法导入，用对话版。
+**WorkBuddy**　下载 [Skill 压缩包](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/ai-setup.zip)，按[腾讯官方说明](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)走“技能 → 添加技能 → 上传技能”，在新任务中选用。这个入口无需先连接 GitHub。压缩包结构已核对，WorkBuddy 实际导入与调用仍待验证。若无法导入，用对话版。
 
-**千问**　先用上面的一行对话版指令加一件具体任务。没有写入权限时，结果仅用于本次对话。
+**千问**　网页版用上面的一行对话版指令加一件具体任务。想核对助手是否读到指南，可以补一句“请附上对应条目的编号和原文，没读到请直说”。仅使用对话版时，结果只用于本次对话。
 
 ## 维护
+
+[空白对话复测](tests/conversations.md)保留原问法和验收条件。助手能答对一次，仍需另行核对偏好是否保存、其他设备是否同步、提醒是否真正送达。
 
 **构建**　修改 `skills/ai-setup/references/` 后运行 `python3 tools/build.py` 生成单文件与本地压缩包。项目偏好工具需要 Python 3.9 或更新版本，只依赖标准库。用 `python3 -m unittest discover -s tests` 检查。Windows 装有 Python 启动器时可用 `py -3` 替代 `python3`。
 

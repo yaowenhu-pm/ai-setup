@@ -20,7 +20,7 @@ class Distribution(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(tmp.cleanup)
         cls.repo = Path(tmp.name).resolve()
-        for folder in ("tools", "skills", "docs"):
+        for folder in ("tools", "skills", "docs", "tests"):
             shutil.copytree(ROOT / folder, cls.repo / folder, symlinks=True)
         for name in ("README.md", "LICENSE"):
             shutil.copyfile(ROOT / name, cls.repo / name)
@@ -51,6 +51,15 @@ class Distribution(unittest.TestCase):
         expected = {"最小化": "S", "最大化与还原": "X", "留边居中": "Z",
                     "关闭当前窗口": "C", "微信全局截屏": "A"}
         self.assertCountEqual(shortcuts, [(action, key, key) for action, key in expected.items()])
+
+    def test_examples_do_not_merge_separate_complaints(self):
+        # Check the source of the v1.0.0 regression. Live responses need a separate test.
+        for source in (self.start, (self.skill / "references/preferences.md").read_text(encoding="utf-8")):
+            example, = [line for line in source.splitlines() if "再加官网" in line]
+            self.assertIn("04", example)
+            self.assertNotIn("10", example)
+            self.assertNotIn("格式", example)
+            self.assertIn("示例不代表用户的经历", source)
 
     def test_zip_has_only_public_files(self):
         files = ["SKILL.md", "agents/openai.yaml", "scripts/preferences.py", "licenses/NOTICE.txt"]
