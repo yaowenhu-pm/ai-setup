@@ -69,20 +69,20 @@ footer{border-width:1px;margin-top:16px}
 <label><input type="radio" name="route" value="office" checked>日常办公</label>
 <label><input type="radio" name="route" value="project">本地代码项目</label>
 </div>
-<div id="office">
+<div id="officePanel">
 <p>在“专家·技能·连接器”里选“技能 → 添加技能 → 上传技能”，选下方 ZIP。在“已安装”检查 <b>ai-setup</b> 是否启用。已有同名技能，先比较并保留改动。</p>
-<div class="row"><a class="primary" href="https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.6.0/ai-setup-workbuddy.zip">下载办公技能包</a><a href="https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market" target="_blank" rel="noopener">腾讯技能说明</a></div>
+<div class="row"><a class="primary" href="https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.7.0/ai-setup-workbuddy.zip">下载办公技能包</a><a href="https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market" target="_blank" rel="noopener">腾讯技能说明</a></div>
 </div>
-<div id="project" hidden>
+<div id="projectPanel" hidden>
 <p>完整解压到空目录。在“这台电脑”打开含 README 和隐藏目录 <b>.codebuddy</b> 的 AI-Setup-WorkBuddy 文件夹。两个任务都使用这个本地代码项目。请勿将项目包上传到技能库。</p>
-<div class="row"><a class="primary" href="https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.6.0/AI-Setup-WorkBuddy-Project.zip">下载独立项目包</a><a href="https://github.com/yaowenhu-pm/ai-setup/blob/main/docs/workbuddy-project.md" target="_blank" rel="noopener">打开项目说明</a></div>
+<div class="row"><a class="primary" href="https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.7.0/AI-Setup-WorkBuddy-Project.zip">下载独立项目包</a><a href="https://github.com/yaowenhu-pm/ai-setup/blob/main/docs/workbuddy-project.md" target="_blank" rel="noopener">打开项目说明</a></div>
 </div>
 <details><summary>已下载？在本地核对 ZIP</summary>
-<p class="note">仅比对所选文件与 v1.6.0 发布包的 SHA-256。文件名可不同，重新压缩后的文件也可能不匹配。不会上传或解压文件。</p>
+<p class="note">仅比对所选文件与 v1.7.0 发布包的 SHA-256。文件名可不同，重新压缩后的文件也可能不匹配。不会上传或解压文件。</p>
 <label>选择原始 ZIP<br><input type="file" id="archive" accept=".zip"></label>
 <output id="digest" aria-live="polite"></output>
 </details>
-<p class="note">切换场景会清空下方记录。请在本机完成试用，不必连接 GitHub 或切换到云电脑。</p>
+<p class="note">网址只记录场景，切换场景会清空试用记录。在本机试用即可，无需连接 GitHub 或切换到云电脑。</p>
 </section>
 <div id="trials"></div>
 <template id="trial">
@@ -106,7 +106,7 @@ footer{border-width:1px;margin-top:16px}
 <p class="note">只记录选项，无需粘贴对话或截图。离开或刷新页面后清空。如果要保留记录，请先复制。</p>
 </section>
 </main>
-<footer><span>AI Setup v1.6.0 · 仅限非商业使用</span><a href="https://github.com/yaowenhu-pm/ai-setup">GitHub 项目</a></footer>
+<footer><span>AI Setup v1.7.0 · 仅限非商业使用</span><a href="https://github.com/yaowenhu-pm/ai-setup">GitHub 项目</a></footer>
 <div id="notice" role="status"></div>
 <script>
 'use strict';
@@ -134,7 +134,7 @@ function receipt(route, answers, sources, separate, checked) {
   else if (matched === 2) status = separate
     ? '据填写记录，两次新任务均调用了所选来源的技能。'
     : '请核对是否分别新建了两个任务。';
-  return ['WorkBuddy · AI Setup v1.6.0 · ' + names[route] + '（自行记录）',
+  return ['WorkBuddy · AI Setup v1.7.0 · ' + names[route] + '（自行记录）',
     '文件核对　' + (checked || '未核对'),
     ...answers.map((a,i) => '第 ' + (i+1) + ' 题　' + labels[a] + '，' +
       (!sources[i] ? '来源未确认' : sources[i] === route ? '来源符合' : '其他来源')),
@@ -147,7 +147,12 @@ function identify(sum, route) {
   if (sum === hashes[other]) return '选中了' + names[other] + '发布包，请检查使用场景。';
   return '与两个发布包均不匹配，请检查版本或是否重新压缩。';
 }
-let route = 'office', sequence = 0, noticeTimer, copying = false;
+function linkedRoute() {
+  if (location.hash === '#project') return 'project';
+  if (!location.hash || location.hash === '#office') return 'office';
+}
+const radios = document.querySelectorAll('input[name=route]');
+let route = linkedRoute() || 'office', sequence = 0, noticeTimer, copying = false;
 const cards = prompts.map((q, i) => {
   const part = $('trial').content.cloneNode(true);
   const section = part.querySelector('section');
@@ -171,8 +176,8 @@ function render() {
 }
 function reset() {
   sequence++;
-  route = document.querySelector('input[name=route]:checked').value;
-  for (const key of Object.keys(names)) $(key).hidden = key !== route;
+  for (const radio of radios) radio.checked = radio.value === route;
+  for (const key of Object.keys(names)) $(key+'Panel').hidden = key !== route;
   $('archive').value = '';
   $('notice').textContent = $('digest').textContent = '';
   $('separate').checked = false;
@@ -220,11 +225,25 @@ $('archive').onchange = async () => {
   render();
 };
 $('separate').onchange = render;
-document.querySelectorAll('input[name=route]').forEach(r => { r.onchange=reset; });
+function changeRoute(next) {
+  if (!next || next === route) return;
+  route = next;
+  reset();
+}
+for (const radio of radios) radio.onchange = () => {
+  if (!radio.checked) return;
+  changeRoute(radio.value);
+  try { history.replaceState(null, '', '#' + route); }
+  catch { location.hash = '#' + route; }
+};
+window.addEventListener('hashchange', () => changeRoute(linkedRoute()));
 $('copyReport').onclick = () => copy($('record'));
 $('clear').onclick = reset;
 window.addEventListener('pagehide',reset);
-window.addEventListener('pageshow',reset);
+window.addEventListener('pageshow', () => {
+  route = linkedRoute() || route;
+  reset();
+});
 reset();
 </script>
 </body>
