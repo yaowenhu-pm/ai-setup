@@ -1,7 +1,9 @@
 """Build portable, non-personal AI Setup files from a closed set of sources."""
+from hashlib import sha256
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 import re
+from reader import build_reader
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "ai-setup"
@@ -10,6 +12,13 @@ FILES = ("SKILL.md", "agents/openai.yaml", "scripts/preferences.py",
          "licenses/NOTICE.txt", "licenses/CC-BY-NC-4.0.txt",
          "licenses/PolyForm-Noncommercial-1.0.0.txt") + tuple(
              f"references/{name}.md" for name in REFERENCES)
+WORKBUDDY_HEADER = """---
+name: ai-setup
+description: 用真实任务改进 AI 协作，按需整理长期偏好、跨端同步、定时提醒、工作复盘和桌面操作。用户只想试用时不修改设置。
+license: CC-BY-NC-4.0
+---
+
+"""
 
 
 def source(name):
@@ -40,6 +49,15 @@ def portable():
     return intro + "\n\n".join([body.strip(), *sections, attribution]) + "\n"
 
 
+def package(path, files):
+    with ZipFile(path, "w") as z:
+        for name, content in files:
+            member = ZipInfo("ai-setup/" + name, (2026, 1, 1, 0, 0, 0))
+            member.create_system = 3  # Stable Unix permissions on every build host.
+            member.external_attr = 0o100644 << 16
+            z.writestr(member, content.encode("utf-8"), compress_type=ZIP_DEFLATED)
+
+
 def build():
     content = portable()
     numbers = re.findall(r"^(\d{2})\. \*\*", content, flags=re.M)
@@ -48,13 +66,20 @@ def build():
     (ROOT / "START.md").write_bytes(content.encode("utf-8"))
     out = ROOT / "dist"
     out.mkdir(exist_ok=True)
-    (out / "AI-Setup-ChatGPT.txt").write_bytes(content.encode("utf-8"))
-    with ZipFile(out / "ai-setup.zip", "w") as z:
-        for name in FILES:
-            member = ZipInfo("ai-setup/" + name, (2026, 1, 1, 0, 0, 0))
-            member.external_attr = 0o100644 << 16
-            z.writestr(member, source(name).encode("utf-8"), compress_type=ZIP_DEFLATED)
-    print(f"AI Setup: {len(numbers)} preferences, {len(FILES)} packaged files")
+    chat = out / "AI-Setup-ChatGPT.txt"
+    codex = out / "ai-setup.zip"
+    workbuddy = out / "ai-setup-workbuddy.zip"
+    chat.write_bytes(content.encode("utf-8"))
+    build_reader(ROOT, out)
+    package(codex, ((name, source(name)) for name in FILES))
+    # The standalone skill needs no scripts, additional references or private paths.
+    license_path = "licenses/CC-BY-NC-4.0.txt"
+    package(workbuddy, (("SKILL.md", WORKBUDDY_HEADER + content),
+                        (license_path, source(license_path))))
+    sums = "".join(f"{sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
+                   for path in (chat, out / "AI-Setup.html", workbuddy, codex))
+    (out / "SHA256SUMS.txt").write_bytes(sums.encode("ascii"))
+    print(f"AI Setup: {len(numbers)} preferences, 4 release assets and SHA256SUMS.txt")
 
 
 if __name__ == "__main__":

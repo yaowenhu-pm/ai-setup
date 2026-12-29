@@ -1,36 +1,38 @@
 # AI Setup
 
-**把反复交代的事变成下次也能用的习惯。** 先拿一件具体工作试一次，再决定哪些偏好要留下，哪些重复任务可以交给 AI。
+给 AI 一张调研表，补一句“加上官网”，结果只剩两个网址。AI Setup 帮你把表修好，判断这次谁漏了什么，再决定要不要留下一条规则。能用一句话解决的事，不必先装一套工具。
 
-[八个实际案例](docs/guide.md) · [下载 Skill](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/ai-setup.zip) · [下载对话版](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup-ChatGPT.txt) · [非商业使用条款](LICENSE)
+[离线选偏好](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup.html) · [十页 PDF](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup.pdf) · [八个案例](docs/guide.md) · [平台操作](docs/platforms.md) · [实测记录](tests/conversations.md) · [非商业许可](LICENSE)
 
 ## 一句话开始
+
+**用 WorkBuddy**　[下载专用 ZIP](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/ai-setup-workbuddy.zip)。在“技能 → 添加技能 → 上传技能”导入，再开新任务选用。包内只有文字和许可，不用先连 GitHub。[查看导入与复用方法](docs/platforms.md#workbuddy)
 
 **用 Codex**　复制这一行。安装后在新对话中输入 `$ai-setup`，说一件你想改进的事。
 
 ```text
-请把这个 Skill 安装到当前项目，保留现有配置，先不改偏好或定时任务。https://github.com/yaowenhu-pm/ai-setup/tree/v1.0.1/skills/ai-setup
+请把这个 Skill 安装到当前项目，保留现有配置，先不改偏好或定时任务。https://github.com/yaowenhu-pm/ai-setup/tree/v1.1.0/skills/ai-setup
 ```
 
 **用 ChatGPT 或其他能读链接的助手**　复制这一行，然后给出一个真实例子。
 
 ```text
-请按这份指南帮我解决一次返工，再推荐一条可以保留的规则，先不改设置。https://raw.githubusercontent.com/yaowenhu-pm/ai-setup/v1.0.1/START.md
+请按这份指南帮我解决一次返工，附上最适用的一条规则的编号和原文。没读到就直说，先不改设置。https://raw.githubusercontent.com/yaowenhu-pm/ai-setup/v1.1.0/START.md
 ```
 
-**用千问**　优先发 GitHub 网页地址。普通对话实测能读到这一版，直接访问原文地址有时会失败。
+**用千问**　优先发 GitHub 网页地址。普通对话先试下面这一行。千问 Go! 想反复使用时，选“技能 → 新建 → 通过对话创建”，再用[个人技能创建说明](docs/platforms.md#千问-go-工作)。
 
 ```text
-请按这份指南帮我解决一次返工，再推荐一条可以保留的规则，先不改设置。https://github.com/yaowenhu-pm/ai-setup/blob/v1.0.1/START.md
+请按这份指南帮我解决一次返工，附上最适用的一条规则的编号和原文。没读到就直说，先不改设置。https://github.com/yaowenhu-pm/ai-setup/blob/v1.1.0/START.md
 ```
 
-**助手打不开链接**　下载[对话版文本](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup-ChatGPT.txt)，将文件或正文和问题一起发给助手。需要确认它读到了什么时，补一句“请附上对应条目的编号和原文，没读到请直说”。
+**助手打不开链接**　下载[对话版文本](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup-ChatGPT.txt)，将文件或正文和问题一起发给助手。也可以在[离线选择页](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup.html)挑一条偏好，先在本次对话试用。
 
 **想直接试一下**　把这段发给助手。
 
 > 我的调研表原来有“甲组｜工具 A｜试过导出”和“乙组｜工具 B｜还没试”。后来我说“加上官网”，它却删掉了原来的内容。甲组官网是 https://a.example ，乙组还没查到。帮我修好表格，以后怎么少返工？
 
-你应该拿回一张保留原有数据的四列表格，乙组的官网标为待查。随后助手可以建议一条规则，让后续补充默认保留此前要求。若只想修这一次，到这里就可以结束。
+你应该拿回一张保留原有数据的四列表格，乙组的官网标为待查。随后助手可以建议一条规则，让后续补充默认保留此前要求。若只想修这一次，到这里就可以结束。再试一次“这次只要甲组的网址”，应只得到网址。
 
 ## 可以选哪些
 
@@ -49,15 +51,15 @@
 
 **ChatGPT 等对话助手**　提供 [START.md](START.md) 和任务，或上传打包后的纯文本文件。先看当次结果，再决定是否保存。当前助手不支持写入时，用它给出的短文本合并个人指令。
 
-**WorkBuddy**　下载 [Skill 压缩包](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/ai-setup.zip)，按[腾讯官方说明](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)走“技能 → 添加技能 → 上传技能”，在新任务中选用。这个入口无需先连接 GitHub。压缩包结构已核对，WorkBuddy 实际导入与调用仍待验证。若无法导入，用对话版。
+**WorkBuddy**　下载 [WorkBuddy 专用包](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/ai-setup-workbuddy.zip)，按[腾讯官方说明](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)走“技能 → 添加技能 → 上传技能”，在新任务中选用。这个入口无需先连接 GitHub。压缩包结构已核对，WorkBuddy 实际导入与调用仍待验证。若无法导入，用对话版。
 
 **千问**　网页版普通对话和千问 Go! 工作模式均可先试上面的调研表。仅使用对话版时，结果只用于本次对话。
 
 ## 维护
 
-查看[实测结果与复测方法](tests/conversations.md)。助手能答对一次，仍需另行核对偏好是否保存、其他设备是否同步、提醒是否真正送达。发布新版时，更新本页三个入口的版本号。
+查看[实测结果与复测方法](tests/conversations.md)。助手能答对一次，仍需另行核对偏好是否保存、其他设备是否同步、提醒是否真正送达。参见[内容与平台计划](docs/roadmap.md)。发布时核对本页、平台说明和离线页的版本号。
 
-**构建**　修改 `skills/ai-setup/references/` 后运行 `python3 tools/build.py` 生成单文件与本地压缩包。项目偏好工具需要 Python 3.9 或更新版本，只依赖标准库。用 `python3 -m unittest discover -s tests` 检查。Windows 装有 Python 启动器时可用 `py -3` 替代 `python3`。
+**构建**　修改 `skills/ai-setup/references/` 后运行 `python3 tools/build.py` 生成对话版文本、离线选择页、Codex 和 WorkBuddy 两种 ZIP，以及四份文件的校验清单。阅读版 PDF 单独排版并在发布时追加校验。项目偏好工具需要 Python 3.9 或更新版本，只依赖标准库。用 `python3 -m unittest discover -s tests` 检查。Windows 装有 Python 启动器时可用 `py -3` 替代 `python3`。
 
 ## 隐私与许可
 

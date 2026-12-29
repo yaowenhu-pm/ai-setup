@@ -1,3 +1,4 @@
+from hashlib import sha256
 from pathlib import Path
 import re
 import shutil
@@ -75,6 +76,54 @@ class Distribution(unittest.TestCase):
                 source = self.repo / "skills" / item.filename
                 self.assertEqual(archive.read(item), source.read_text(encoding="utf-8").encode(),
                                  item.filename)
+
+    def test_workbuddy_skill_is_standalone(self):
+        license_name = "ai-setup/licenses/CC-BY-NC-4.0.txt"
+        with ZipFile(self.repo / "dist/ai-setup-workbuddy.zip") as archive:
+            self.assertEqual(archive.namelist(), ["ai-setup/SKILL.md", license_name])
+            self.assertIsNone(archive.testzip())
+            for item in archive.infolist():
+                self.assertEqual(item.external_attr >> 16, stat.S_IFREG | 0o644)
+            self.assertEqual(archive.read(license_name).decode("utf-8"),
+                             (self.repo / "skills" / license_name).read_text(encoding="utf-8"))
+            skill = archive.read("ai-setup/SKILL.md").decode("utf-8")
+        opening, header, body = skill.split("---\n", 2)
+        self.assertEqual(opening, "")
+        self.assertRegex(header, r"^name: ai-setup\ndescription: [^:<>\n]{1,128}\nlicense: CC-BY-NC-4\.0\n$")
+        self.assertRegex(header, r"[\u4e00-\u9fff]")
+        self.assertEqual(body.lstrip("\n"), self.start)
+        self.assertIn("https://github.com/yaowenhu-pm/ai-setup", body)
+        self.assertIn("https://creativecommons.org/licenses/by-nc/4.0/", body)
+        self.assertNotRegex(body, r"(?i)\bpython[0-9.]*\b|scripts/preferences\.py|\.codex[/\\]")
+        for link in re.findall(r"\]\(([^)\s]+)\)", body):
+            self.assertEqual(urlsplit(link).scheme, "https", link)
+        for topic in ("独立判断", "跨端", "定时任务", "提醒", "复盘", "休息", "快捷键", "Ego Lite"):
+            self.assertIn(topic, body)
+
+    def test_public_artifacts_exclude_private_data(self):
+        parts = [self.start]
+        for filename in ("ai-setup.zip", "ai-setup-workbuddy.zip"):
+            with ZipFile(self.repo / "dist" / filename) as archive:
+                parts.extend(archive.read(member).decode("utf-8") for member in archive.infolist())
+        for text in parts:
+            self.assertNotIn("private-test-fixture", text)
+            self.assertNotIn(str(self.repo), text)
+            self.assertNotRegex(text, r"(?i)/Users/|/home/|[a-z]:[\\/]Users[\\/]|file://|"
+                                      r"github_pat_|gh[pousr]_[a-z0-9]{16,}|-----BEGIN [A-Z ]*PRIVATE KEY|"
+                                      r"chatgpt\.com/(c|space)/|qianwen\.com/chat/|feishu\.cn/(docx|wiki)/")
+
+    def test_manifest_and_reproducible_assets(self):
+        out = self.repo / "dist"
+        files = ("AI-Setup-ChatGPT.txt", "AI-Setup.html", "ai-setup-workbuddy.zip", "ai-setup.zip")
+        before = {name: (out / name).read_bytes() for name in files}
+        manifest = "".join(f"{sha256(data).hexdigest()}  {name}\n" for name, data in before.items())
+        self.assertEqual((out / "SHA256SUMS.txt").read_bytes(), manifest.encode("ascii"))
+        # Stale files must not enter the checksum list on a subsequent build.
+        (out / "local.txt").write_text("private-test-fixture", encoding="utf-8")
+        subprocess.run([sys.executable, "-B", "tools/build.py"], cwd=self.repo, check=True)
+        self.assertEqual((out / "SHA256SUMS.txt").read_bytes(), manifest.encode("ascii"))
+        for name, data in before.items():
+            self.assertEqual((out / name).read_bytes(), data, name)
 
     def test_local_markdown_links(self):
         for doc in self.repo.rglob("*.md"):
