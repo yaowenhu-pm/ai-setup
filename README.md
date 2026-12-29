@@ -20,7 +20,7 @@
 请先完成我给出的具体任务，再附一条最适用的规则及其编号和原文。没读到指南请直说，先不改设置。https://raw.githubusercontent.com/yaowenhu-pm/ai-setup/v1.2.0/START.md
 ```
 
-**用千问普通对话**　把这一行和具体任务一起发出。网页版可以先读完整指南，不用安装。
+**用千问普通对话**　把这一行和具体任务一起发出。若读取后提示额度不足，另开普通对话，直接粘贴[对话版正文](START.md)和问题。[查看两种方式的实测结果](tests/field-checks.md#网页原题复测)。
 
 ```text
 请先完成我给出的具体任务，再附一条最适用的规则及其编号和原文。没读到指南请直说，先不改设置。https://github.com/yaowenhu-pm/ai-setup/blob/v1.2.0/START.md

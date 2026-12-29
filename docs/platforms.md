@@ -31,7 +31,7 @@
 请先完成我给出的具体任务，再附一条最适用的规则及其编号和原文。没读到指南请直说，先不改设置。https://github.com/yaowenhu-pm/ai-setup/blob/v1.2.0/START.md
 ```
 
-网页解析失败时，打开[离线选择页](https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.2.0/AI-Setup.html)，复制完整对话版，或粘贴[纯文本](https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.2.0/AI-Setup-ChatGPT.txt)。对话版不要求安装。读到文件无法证明已经记住规则。
+网页打不开，或已解析却因额度提示没有给出答案时，另开普通对话。打开[离线选择页](https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.2.0/AI-Setup.html)，复制完整对话版，或粘贴[纯文本](https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.2.0/AI-Setup-ChatGPT.txt)。把正文和任务一起发出，注明“只依据本条文字回答，不联网，不调用工具”。[本次复测](../tests/field-checks.md#网页原题复测)中，直接发链接未拿到清单，粘贴正文后答对了同一道题。对话版无需安装，能答对不代表已经记住规则。
 
 ## 千问 Go! 工作
 
