@@ -2,29 +2,31 @@
 
 给 AI 一张调研表，补一句“加上官网”，结果只剩两个网址。AI Setup 帮你把表修好，判断这次谁漏了什么，再决定要不要留下一条规则。能用一句话解决的事，不必先装一套工具。
 
-[离线选偏好](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup.html) · [十页 PDF](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup.pdf) · [八个案例](docs/guide.md) · [平台操作](docs/platforms.md) · [实测记录](tests/conversations.md) · [非商业许可](LICENSE)
+[离线选偏好](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup.html) · [十页 PDF](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup.pdf) · [八个案例](docs/guide.md) · [平台操作](docs/platforms.md) · [扩展计划](docs/roadmap.md) · [实测记录](tests/conversations.md) · [非商业许可](LICENSE)
 
 ## 一句话开始
 
-**用 WorkBuddy**　[下载专用 ZIP](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/ai-setup-workbuddy.zip)。在“技能 → 添加技能 → 上传技能”导入，再开新任务选用。包内只有文字和许可，不用先连 GitHub。[查看导入与复用方法](docs/platforms.md#workbuddy)
+**用 WorkBuddy**　[下载专用 ZIP](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/ai-setup-workbuddy.zip)。在“技能 → 添加技能 → 上传技能”导入，再开新任务选用。包内只有文字和许可，不用先连 GitHub。客户端导入与复用待验证。[查看导入与复用方法](docs/platforms.md#workbuddy)
 
 **用 Codex**　复制这一行。安装后在新对话中输入 `$ai-setup`，说一件你想改进的事。
 
 ```text
-请把这个 Skill 安装到当前项目，保留现有配置，先不改偏好或定时任务。https://github.com/yaowenhu-pm/ai-setup/tree/v1.1.0/skills/ai-setup
+请把这个 Skill 安装到当前项目，保留现有配置，先不改偏好或定时任务。https://github.com/yaowenhu-pm/ai-setup/tree/v1.1.1/skills/ai-setup
 ```
 
 **用 ChatGPT 或其他能读链接的助手**　复制这一行，然后给出一个真实例子。
 
 ```text
-请按这份指南帮我解决一次返工，附上最适用的一条规则的编号和原文。没读到就直说，先不改设置。https://raw.githubusercontent.com/yaowenhu-pm/ai-setup/v1.1.0/START.md
+请先完成我给出的具体任务，再附一条最适用的规则及其编号和原文。没读到指南请直说，先不改设置。https://raw.githubusercontent.com/yaowenhu-pm/ai-setup/v1.1.1/START.md
 ```
 
-**用千问**　优先发 GitHub 网页地址。普通对话先试下面这一行。千问 Go! 想反复使用时，选“技能 → 新建 → 通过对话创建”，再用[个人技能创建说明](docs/platforms.md#千问-go-工作)。
+**用千问普通对话**　把这一行和具体任务一起发出。网页版可以先读完整指南，不用安装。
 
 ```text
-请按这份指南帮我解决一次返工，附上最适用的一条规则的编号和原文。没读到就直说，先不改设置。https://github.com/yaowenhu-pm/ai-setup/blob/v1.1.0/START.md
+请先完成我给出的具体任务，再附一条最适用的规则及其编号和原文。没读到指南请直说，先不改设置。https://github.com/yaowenhu-pm/ai-setup/blob/v1.1.1/START.md
 ```
+
+**用千问 Go!**　想反复检查文字时，按[三条规则版](docs/qianwen.md)创建个人技能。已有“AI 返工检查”，直接在“新任务 → 技能”中选用。它只处理你这次给出的文字，覆盖独立判断、保留需求、减少重复。
 
 **助手打不开链接**　下载[对话版文本](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup-ChatGPT.txt)，将文件或正文和问题一起发给助手。也可以在[离线选择页](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup.html)挑一条偏好，先在本次对话试用。
 
@@ -41,7 +43,9 @@
 | 说过的要求总要再说 | [从 16 条偏好中选](skills/ai-setup/references/preferences.md)，保留补充要求、独立判断或纠错复测。 |
 | 换端后又要重新设置 | [按账号和设备核对](skills/ai-setup/references/sync.md)，保留差异，可以修改和撤销。 |
 | 定时任务太多，提醒又太频繁 | [检查任务与通知](skills/ai-setup/references/tasks.md)，分别看是否执行、是否及时、是否值得打扰。 |
-| 想知道哪里能更好地用 AI | [复盘一件真实工作](skills/ai-setup/references/coach.md)，改进问法、识别助手失误、取舍工作和休息。 |
+| 工作日反复收到同一条提醒 | [只提醒值得打断的变化](docs/guide.md#四减少打扰)，从真正需要决策的时间倒推。 |
+| 想知道哪里能更好地用 AI | [复盘一件真实工作](skills/ai-setup/references/coach.md)，改进问法，识别助手失误。 |
+| 任务越做越多，重要的事没推进 | [判断什么值得亲自做](docs/guide.md#六选择工作)，先决定谁会用结果，再判断可以省下哪些工作。 |
 | 换电脑就要重新适应 | [Mac 和 Windows 的五个快捷键](skills/ai-setup/references/desktop.md)，包括微信后台全局截屏。 |
 | 经常跨站找资料 | [Ego Lite 与官方技能](skills/ai-setup/references/ego-lite.md)，从一个公开网页开始。 |
 
@@ -53,7 +57,7 @@
 
 **WorkBuddy**　下载 [WorkBuddy 专用包](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/ai-setup-workbuddy.zip)，按[腾讯官方说明](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)走“技能 → 添加技能 → 上传技能”，在新任务中选用。这个入口无需先连接 GitHub。压缩包结构已核对，WorkBuddy 实际导入与调用仍待验证。若无法导入，用对话版。
 
-**千问**　网页版普通对话和千问 Go! 工作模式均可先试上面的调研表。仅使用对话版时，结果只用于本次对话。
+**千问**　[千问 Go!](docs/platforms.md#千问-go-工作) 的个人技能在四个新任务中均已加载，完成了补列、只给网址、独立判断和按变化更新。完整版创建技能未通过平台审核。若需要全部 16 条，请走普通对话。停用时只关闭该自定义技能。
 
 ## 维护
 

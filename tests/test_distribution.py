@@ -53,6 +53,12 @@ class Distribution(unittest.TestCase):
                     "关闭当前窗口": "C", "微信全局截屏": "A"}
         self.assertCountEqual(shortcuts, [(action, key, key) for action, key in expected.items()])
 
+    def test_reader_guide_quotes_all_rules_exactly(self):
+        rules = re.findall(r"^(\d{2})\. \*\*(.+?)\*\* (.+)$", self.start, re.M)
+        rows = re.findall(r"^\| (\d{2}) (.+?) \| (.+) \|$",
+                          (self.repo / "docs/guide.md").read_text(encoding="utf-8"), re.M)
+        self.assertEqual(rules, rows)
+
     def test_examples_do_not_merge_separate_complaints(self):
         # Check the source of the v1.0.0 regression. Live responses need a separate test.
         for source in (self.start, (self.skill / "references/preferences.md").read_text(encoding="utf-8")):
@@ -101,7 +107,7 @@ class Distribution(unittest.TestCase):
             self.assertIn(topic, body)
 
     def test_public_artifacts_exclude_private_data(self):
-        parts = [self.start]
+        parts = [self.start, (self.repo / "dist/AI-Setup.html").read_text(encoding="utf-8")]
         for filename in ("ai-setup.zip", "ai-setup-workbuddy.zip"):
             with ZipFile(self.repo / "dist" / filename) as archive:
                 parts.extend(archive.read(member).decode("utf-8") for member in archive.infolist())

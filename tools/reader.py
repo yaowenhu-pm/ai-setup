@@ -18,6 +18,9 @@ def build_reader(root: Path, out: Path) -> None:
         raise ValueError("Expected preferences 01 through 16 in order")
     if not guide.strip():
         raise ValueError("Empty conversation guide")
+    prompts = re.findall(r"^```text\n(.*?)\n```$", read("docs/qianwen.md"), re.M | re.S)
+    if len(prompts) != 1 or not prompts[0].strip():
+        raise ValueError("Expected one Qianwen text prompt")
     labels = []
     for number, title, text in rules:
         labels.append(
@@ -25,7 +28,8 @@ def build_reader(root: Path, out: Path) -> None:
             f'<span><b>{number}　{escape(title)}</b><span>{escape(text)}</span></span></label>'
         )
     template = Path(__file__).with_name("reader.html").read_text(encoding="utf-8")
-    parts = {"GUIDE": escape(guide, quote=False), "RULES": "\n".join(labels)}
-    page = re.sub(r"@(GUIDE|RULES)@", lambda m: parts[m[1]], template)
+    parts = {"GUIDE": escape(guide, quote=False), "RULES": "\n".join(labels),
+             "QIANWEN": escape(prompts[0], quote=False)}
+    page = re.sub(r"@(GUIDE|RULES|QIANWEN)@", lambda m: parts[m[1]], template)
     out.mkdir(parents=True, exist_ok=True)
     (out / "AI-Setup.html").write_bytes(page.encode("utf-8"))

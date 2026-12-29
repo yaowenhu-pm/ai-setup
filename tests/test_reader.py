@@ -22,6 +22,9 @@ class Reader(unittest.TestCase):
         self.rules = self.root / RULES
         self.rules.parent.mkdir(parents=True)
         self.rules.write_bytes((ROOT / RULES).read_bytes())
+        self.qianwen = self.root / "docs/qianwen.md"
+        self.qianwen.parent.mkdir()
+        self.qianwen.write_bytes((ROOT / "docs/qianwen.md").read_bytes())
         self.guide = self.root / "START.md"
         self.guide.write_bytes((ROOT / "START.md").read_bytes())
 
@@ -54,6 +57,37 @@ class Reader(unittest.TestCase):
         self.assertEqual(unescape(full), content)
         self.assertNotIn("<img src=x>", page)
         self.assertEqual(page.count("<script>"), 1)
+
+    def test_go_uses_only_the_three_scoped_rules(self):
+        page = self.build()
+        block = re.search(r'<textarea [^>]*id="qianwen"[^>]*>(.*?)</textarea>', page, re.S)[1]
+        prompt = unescape(block)
+        self.assertEqual(prompt, self.qianwen.read_text(encoding="utf-8").split("```text\n")[1].split("\n```")[0])
+        self.assertEqual(re.findall(r"^(\d{2}) ", prompt, re.M), ["01", "04", "07"])
+        for num, title, rule in re.findall(r"^(\d{2})\. \*\*(.+?)\*\* (.+)$",
+                                          self.rules.read_text(encoding="utf-8"), re.M):
+            if num in {"01", "04", "07"}:
+                self.assertIn(f"{num} {title}：{rule}", prompt)
+        for guard in ("仅自己可见", "当前消息", "不联网", "不调用工具", "不创建任务", "禁止自动改写重试", "CC BY-NC 4.0"):
+            self.assertIn(guard, prompt)
+        self.assertNotIn("START.md", prompt)
+        self.assertNotIn("保留原文中的 16 条编号", page)
+        self.assertIn("entry = el('qianwen').value", page)
+
+    def test_go_prompt_escaping_and_empty_source(self):
+        self.qianwen.write_text("```text\n</textarea><script></script>@GUIDE@\n```", encoding="utf-8")
+        page = self.build()
+        self.assertEqual(page.count("<script>"), 1)
+        self.assertIn("&lt;/textarea&gt;&lt;script&gt;&lt;/script&gt;@GUIDE@", page)
+        self.qianwen.write_text("", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            self.build()
+
+    def test_complete_task_before_recommending_a_rule(self):
+        prompt = "请先完成我给出的具体任务，再附一条最适用的规则及其编号和原文。没读到指南请直说，先不改设置。"
+        for text in (self.build(), (ROOT / "README.md").read_text(encoding="utf-8"),
+                     (ROOT / "docs/platforms.md").read_text(encoding="utf-8")):
+            self.assertIn(prompt, text)
 
     def test_reject_misnumbered_rules(self):
         self.rules.write_text(self.rules.read_text(encoding="utf-8").replace(

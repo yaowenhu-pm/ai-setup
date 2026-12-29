@@ -25,6 +25,7 @@ button,select{min-height:44px}
 button:hover{background:#edf4f2}
 button.primary{background:#11595a;border-color:#11595a;color:white}
 button.primary:hover{background:#123f40}
+[hidden]{display:none!important}
 button:disabled{opacity:.5;cursor:default}
 textarea{width:100%;display:block;font-size:16px;line-height:1.6;resize:vertical;word-break:break-all;overflow-wrap:anywhere}
 :focus-visible{outline:3px solid #ad6637;outline-offset:3px}
@@ -43,7 +44,7 @@ summary{padding:8px 0;font-weight:600}
 </style>
 </head>
 <body>
-<header><strong>AI Setup</strong><small>离线使用指南　v1.1.0</small></header>
+<header><strong>AI Setup</strong><small>离线使用指南　v1.1.1</small></header>
 <main>
 <h1>从一次返工开始</h1>
 <p>选一个助手，复制入口，再给它一件想改进的事。也可以跳到<a href="#prefs">挑选偏好</a>，只试一条规则。</p>
@@ -60,10 +61,11 @@ summary{padding:8px 0;font-weight:600}
 <textarea id="entry" aria-label="使用入口" readonly rows="4"></textarea>
 <div class="row">
 <button class="primary" id="enter" data-copy="entry">复制使用入口</button>
-<button data-copy="full">复制完整对话版</button>
-<a id="download" href="https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.1.0/ai-setup-workbuddy.zip" hidden>下载 WorkBuddy 包</a>
+<button id="copyFull" data-copy="full">复制完整对话版</button>
+<a id="download" href="https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.1.1/ai-setup-workbuddy.zip" hidden>下载 WorkBuddy 包</a>
 </div>
-<p class="note">如果助手打不开 GitHub，直接粘贴完整对话版，再补一句具体要求。涉及私人资料时，先删去无关信息。</p>
+<textarea hidden readonly id="qianwen">@QIANWEN@</textarea>
+<p class="note" id="fallback">如果助手打不开 GitHub，直接粘贴完整对话版，再补一句具体要求。涉及私人资料时，先删去无关信息。</p>
 <details id="source">
 <summary>查看或手动复制完整对话版</summary>
 <textarea id="full" aria-label="完整对话版原文" rows="12" readonly>@GUIDE@</textarea>
@@ -106,29 +108,33 @@ summary{padding:8px 0;font-weight:600}
 <script>
 const el = id => document.getElementById(id);
 const git = 'https://github.com/yaowenhu-pm/ai-setup';
-const request = '请按这份指南帮我解决一次返工，只推荐一条可保留的规则，先不改设置。请附编号和对应原文，读不到请直说。';
+const request = '请先完成我给出的具体任务，再附一条最适用的规则及其编号和原文。没读到指南请直说，先不改设置。';
 function platform() {
   const name = el('platform').value;
   const work = name === 'WorkBuddy';
   el('mode').hidden = name !== '千问';
   el('download').hidden = !work;
-  el('enter').textContent = work ? '复制下载地址' : '复制使用入口';
+  const go = name === '千问' && el('mode').selectedIndex === 1;
+  for (const id of ['copyFull', 'source', 'fallback']) el(id).hidden = go;
+  el('enter').textContent = go ? '复制技能创建说明' : work ? '复制下载地址' : '复制使用入口';
+  el('entry').rows = go ? 8 : 4;
   let hint, entry;
   if (name === 'Codex') {
     hint = '发给 Codex。安装后开新对话，输入 $ai-setup 和要解决的问题。';
-    entry = '请把这个 Skill 安装到当前项目，保留现有配置，先不改偏好或定时任务。' + git + '/tree/v1.1.0/skills/ai-setup';
+    entry = '请把这个 Skill 安装到当前项目，保留现有配置，先不改偏好或定时任务。' + git + '/tree/v1.1.1/skills/ai-setup';
   } else if (work) {
-    hint = '下载专用压缩包，在 WorkBuddy 的“技能 → 添加技能 → 上传技能”导入。确认已启用，再开新任务选用，分别核对安装和实际调用。';
+    hint = '下载专用压缩包，在 WorkBuddy 的“技能 → 添加技能 → 上传技能”导入。专用包已检查，客户端导入与复用待实测。请在新任务里选用，再另开一个任务核对。';
     entry = el('download').href;
-  } else if (name === '千问' && el('mode').selectedIndex === 1) {
-    hint = '在千问 Go! 中选择“技能 → 新建 → 通过对话创建”。准备好个人技能后，再开新任务选用。链接打不开就粘贴完整对话版。';
-    entry = '请根据 https://github.com/yaowenhu-pm/ai-setup/blob/v1.1.0/START.md 创建仅自己可见的文字技能“AI Setup”。只在我主动选用时处理协作返工与偏好。保留原文中的 16 条编号、适用边界、署名和非商业许可。不要装脚本、覆盖已有技能、连接账号、改偏好或定时任务，也不要发布到广场。无法读取或确认私有范围时先停下说明。';
+  } else if (go) {
+    hint = '已有“AI 返工检查”？直接在新任务里选用。首次创建请到“技能 → 新建 → 通过对话创建”，粘贴下方说明。仅处理当前文字，用 01、04、07 三条规则。审核未通过就停止。需要完整指南，请切到普通对话。';
+    entry = el('qianwen').value;
   } else {
     hint = name === '千问' ? '普通对话优先用 GitHub 网页。核对助手引用的条目，确认它读到了正文。' : '把下面一行发给 ChatGPT，再补充实际问题。';
-    entry = request + (name === '千问' ? git + '/blob/v1.1.0/START.md' : 'https://raw.githubusercontent.com/yaowenhu-pm/ai-setup/v1.1.0/START.md');
+    entry = request + (name === '千问' ? git + '/blob/v1.1.1/START.md' : 'https://raw.githubusercontent.com/yaowenhu-pm/ai-setup/v1.1.1/START.md');
   }
   el('hint').textContent = hint;
   el('entry').value = entry;
+  el('entry').scrollTop = 0;
 }
 const boxes = Array.from(document.querySelectorAll('#pick input'));
 const scopes = [
