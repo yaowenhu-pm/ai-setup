@@ -21,8 +21,8 @@ license: CC-BY-NC-4.0
 """
 
 
-def source(name):
-    path = SKILL / name
+def source(name, root=SKILL):
+    path = root / name
     if path.resolve() != path or not path.is_file():
         raise ValueError(f"Missing or linked file: {name}")
     return path.read_text(encoding="utf-8")
@@ -49,10 +49,10 @@ def portable():
     return intro + "\n\n".join([body.strip(), *sections, attribution]) + "\n"
 
 
-def package(path, files):
+def package(path, files, root="ai-setup"):
     with ZipFile(path, "w") as z:
         for name, content in files:
-            member = ZipInfo("ai-setup/" + name, (2026, 1, 1, 0, 0, 0))
+            member = ZipInfo(f"{root}/{name}", (2026, 1, 1, 0, 0, 0))
             member.create_system = 3  # Stable Unix permissions on every build host.
             member.external_attr = 0o100644 << 16
             z.writestr(member, content.encode("utf-8"), compress_type=ZIP_DEFLATED)
@@ -69,17 +69,23 @@ def build():
     chat = out / "AI-Setup-ChatGPT.txt"
     codex = out / "ai-setup.zip"
     workbuddy = out / "ai-setup-workbuddy.zip"
+    project = out / "AI-Setup-WorkBuddy-Project.zip"
     chat.write_bytes(content.encode("utf-8"))
     build_reader(ROOT, out)
     package(codex, ((name, source(name)) for name in FILES))
     # The standalone skill needs no scripts, additional references or private paths.
     license_path = "licenses/CC-BY-NC-4.0.txt"
-    package(workbuddy, (("SKILL.md", WORKBUDDY_HEADER + content),
-                        (license_path, source(license_path))))
+    skill_files = (("SKILL.md", WORKBUDDY_HEADER + content), (license_path, source(license_path)))
+    package(workbuddy, skill_files)
+    # Share the exact same two files without collecting anything from a local project.
+    project_files = [(f".codebuddy/skills/ai-setup/{name}", text) for name, text in skill_files]
+    project_files.append(("README.md", source("docs/workbuddy-project.md", root=ROOT)))
+    package(project, project_files, root="AI-Setup-WorkBuddy")
+    assets = (chat, out / "AI-Setup.html", workbuddy, codex, project)
     sums = "".join(f"{sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
-                   for path in (chat, out / "AI-Setup.html", workbuddy, codex))
+                   for path in assets)
     (out / "SHA256SUMS.txt").write_bytes(sums.encode("ascii"))
-    print(f"AI Setup: {len(numbers)} preferences, 4 release assets and SHA256SUMS.txt")
+    print(f"AI Setup: {len(numbers)} preferences, {len(assets)} release assets and SHA256SUMS.txt")
 
 
 if __name__ == "__main__":

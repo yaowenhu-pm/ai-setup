@@ -25,6 +25,8 @@ class Reader(unittest.TestCase):
         self.qianwen = self.root / "docs/qianwen.md"
         self.qianwen.parent.mkdir()
         self.qianwen.write_bytes((ROOT / "docs/qianwen.md").read_bytes())
+        self.platforms = self.root / "docs/platforms.md"
+        self.platforms.write_bytes((ROOT / "docs/platforms.md").read_bytes())
         self.guide = self.root / "START.md"
         self.guide.write_bytes((ROOT / "START.md").read_bytes())
 
@@ -88,6 +90,26 @@ class Reader(unittest.TestCase):
         for text in (self.build(), (ROOT / "README.md").read_text(encoding="utf-8"),
                      (ROOT / "docs/platforms.md").read_text(encoding="utf-8")):
             self.assertIn(prompt, text)
+
+    def test_questions_match_documentation_and_escape_attributes(self):
+        payload = '"><img src=x> & @GUIDE@'
+        content = self.platforms.read_text(encoding="utf-8").replace("> 我做", "> " + payload, 1)
+        self.platforms.write_text(content, encoding="utf-8")
+        page = self.build()
+        options = page.split('id="example">')[1].split('</select>')[0]
+        self.assertNotIn('<img', options)
+        self.assertEqual([unescape(x) for x in re.findall(r'value="([^"]+)"', options)],
+                         re.findall(r"^> (.+)$", content, re.M))
+        self.platforms.write_text(content + "\n> extra question", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            self.build()
+
+    def test_distinct_workbuddy_links_and_version(self):
+        page = self.build()
+        release, = set(re.findall(r"v[0-9]+\.[0-9]+\.[0-9]+", page.split('<main>')[0]))
+        for key, file in (("download", "ai-setup-workbuddy.zip"), ("project", "AI-Setup-WorkBuddy-Project.zip")):
+            link, = re.findall(f'<a id="{key}" href="([^"]+)"', page)
+            self.assertEqual(link, f"https://github.com/yaowenhu-pm/ai-setup/releases/download/{release}/{file}")
 
     def test_reject_misnumbered_rules(self):
         self.rules.write_text(self.rules.read_text(encoding="utf-8").replace(

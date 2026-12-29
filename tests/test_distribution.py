@@ -13,6 +13,7 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 SECTIONS = ("preferences", "sync", "tasks", "coach", "desktop", "ego-lite")
+WORKBUDDY_PROJECT = "AI-Setup-WorkBuddy-Project.zip"
 
 
 class Distribution(unittest.TestCase):
@@ -106,9 +107,35 @@ class Distribution(unittest.TestCase):
         for topic in ("独立判断", "跨端", "定时任务", "提醒", "复盘", "休息", "快捷键", "Ego Lite"):
             self.assertIn(topic, body)
 
+    def test_workbuddy_project_contains_only_the_same_skill_and_guide(self):
+        out = self.repo / "dist"
+        root = "AI-Setup-WorkBuddy"
+        prefix = f"{root}/.codebuddy/skills/"
+        readme = f"{root}/README.md"
+        files = ("ai-setup/SKILL.md", "ai-setup/licenses/CC-BY-NC-4.0.txt")
+        with ZipFile(out / WORKBUDDY_PROJECT) as project, ZipFile(out / "ai-setup-workbuddy.zip") as skill:
+            self.assertCountEqual(project.namelist(), [prefix + name for name in files] + [readme])
+            self.assertIsNone(project.testzip())
+            for item in project.infolist():
+                self.assertEqual(item.external_attr >> 16, stat.S_IFREG | 0o644)
+            for name in files:
+                self.assertEqual(project.read(prefix + name), skill.read(name))
+            guide = project.read(readme).decode("utf-8")
+        self.assertEqual(guide, (self.repo / "docs/workbuddy-project.md").read_text(encoding="utf-8"))
+        links = re.findall(r"\]\(([^)\s]+)\)", guide)
+        self.assertTrue(any(urlsplit(link).hostname == "www.codebuddy.cn" for link in links))
+        for link in links:
+            url = urlsplit(link)
+            self.assertTrue(url.scheme == "https" and url.hostname, link)
+        questions = re.findall(r"^> (.+)$", guide, re.M)
+        self.assertEqual(len(questions), 2)
+        platform = (self.repo / "docs/platforms.md").read_text(encoding="utf-8")
+        for question in questions:
+            self.assertIn("> " + question + "\n", platform)
+
     def test_public_artifacts_exclude_private_data(self):
         parts = [self.start, (self.repo / "dist/AI-Setup.html").read_text(encoding="utf-8")]
-        for filename in ("ai-setup.zip", "ai-setup-workbuddy.zip"):
+        for filename in ("ai-setup.zip", "ai-setup-workbuddy.zip", WORKBUDDY_PROJECT):
             with ZipFile(self.repo / "dist" / filename) as archive:
                 parts.extend(archive.read(member).decode("utf-8") for member in archive.infolist())
         for text in parts:
@@ -120,7 +147,8 @@ class Distribution(unittest.TestCase):
 
     def test_manifest_and_reproducible_assets(self):
         out = self.repo / "dist"
-        files = ("AI-Setup-ChatGPT.txt", "AI-Setup.html", "ai-setup-workbuddy.zip", "ai-setup.zip")
+        files = ("AI-Setup-ChatGPT.txt", "AI-Setup.html", "ai-setup-workbuddy.zip", "ai-setup.zip",
+                 WORKBUDDY_PROJECT)
         before = {name: (out / name).read_bytes() for name in files}
         manifest = "".join(f"{sha256(data).hexdigest()}  {name}\n" for name, data in before.items())
         self.assertEqual((out / "SHA256SUMS.txt").read_bytes(), manifest.encode("ascii"))

@@ -21,6 +21,12 @@ def build_reader(root: Path, out: Path) -> None:
     prompts = re.findall(r"^```text\n(.*?)\n```$", read("docs/qianwen.md"), re.M | re.S)
     if len(prompts) != 1 or not prompts[0].strip():
         raise ValueError("Expected one Qianwen text prompt")
+    questions = re.findall(r"^> (.+)$", read("docs/platforms.md"), re.M)
+    if len(questions) != 4 or len(set(questions)) != 4:
+        raise ValueError("Expected four distinct trial questions")
+    titles = ("补回遗漏的表格", "只交指定结果", "有新证据时改判断", "过期、失败与新增")
+    examples = "\n".join(f'<option value="{escape(q)}">{title}</option>'
+                         for q, title in zip(questions, titles))
     labels = []
     for number, title, text in rules:
         labels.append(
@@ -29,7 +35,7 @@ def build_reader(root: Path, out: Path) -> None:
         )
     template = Path(__file__).with_name("reader.html").read_text(encoding="utf-8")
     parts = {"GUIDE": escape(guide, quote=False), "RULES": "\n".join(labels),
-             "QIANWEN": escape(prompts[0], quote=False)}
-    page = re.sub(r"@(GUIDE|RULES|QIANWEN)@", lambda m: parts[m[1]], template)
+             "QIANWEN": escape(prompts[0], quote=False), "EXAMPLES": examples}
+    page = re.sub(r"@(GUIDE|RULES|QIANWEN|EXAMPLES)@", lambda m: parts[m[1]], template)
     out.mkdir(parents=True, exist_ok=True)
     (out / "AI-Setup.html").write_bytes(page.encode("utf-8"))

@@ -6,31 +6,31 @@
 
 ## 一句话开始
 
-**用 WorkBuddy**　[下载专用 ZIP](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/ai-setup-workbuddy.zip)。在“技能 → 添加技能 → 上传技能”导入，再开新任务选用。包内只有文字和许可，不用先连 GitHub。客户端导入与复用待验证。[查看导入与复用方法](docs/platforms.md#workbuddy)
+**用 WorkBuddy**　日常办公下载[技能上传包](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/ai-setup-workbuddy.zip)，在“技能 → 添加技能 → 上传技能”导入。只想在本地代码项目试用，下载[独立项目包](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup-WorkBuddy-Project.zip)，解压后打开项目目录。两种入口都无需先连 GitHub。文件已核对，客户端调用待验证。[按场景选包](docs/platforms.md#workbuddy)
 
 **用 Codex**　复制这一行。安装后在新对话中输入 `$ai-setup`，说一件你想改进的事。
 
 ```text
-请把这个 Skill 安装到当前项目，保留现有配置，先不改偏好或定时任务。https://github.com/yaowenhu-pm/ai-setup/tree/v1.1.1/skills/ai-setup
+请把这个 Skill 安装到当前项目，保留现有配置，先不改偏好或定时任务。https://github.com/yaowenhu-pm/ai-setup/tree/v1.2.0/skills/ai-setup
 ```
 
 **用 ChatGPT 或其他能读链接的助手**　复制这一行，然后给出一个真实例子。
 
 ```text
-请先完成我给出的具体任务，再附一条最适用的规则及其编号和原文。没读到指南请直说，先不改设置。https://raw.githubusercontent.com/yaowenhu-pm/ai-setup/v1.1.1/START.md
+请先完成我给出的具体任务，再附一条最适用的规则及其编号和原文。没读到指南请直说，先不改设置。https://raw.githubusercontent.com/yaowenhu-pm/ai-setup/v1.2.0/START.md
 ```
 
 **用千问普通对话**　把这一行和具体任务一起发出。网页版可以先读完整指南，不用安装。
 
 ```text
-请先完成我给出的具体任务，再附一条最适用的规则及其编号和原文。没读到指南请直说，先不改设置。https://github.com/yaowenhu-pm/ai-setup/blob/v1.1.1/START.md
+请先完成我给出的具体任务，再附一条最适用的规则及其编号和原文。没读到指南请直说，先不改设置。https://github.com/yaowenhu-pm/ai-setup/blob/v1.2.0/START.md
 ```
 
 **用千问 Go!**　想反复检查文字时，按[三条规则版](docs/qianwen.md)创建个人技能。已有“AI 返工检查”，直接在“新任务 → 技能”中选用。它只处理你这次给出的文字，覆盖独立判断、保留需求、减少重复。
 
 **助手打不开链接**　下载[对话版文本](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup-ChatGPT.txt)，将文件或正文和问题一起发给助手。也可以在[离线选择页](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup.html)挑一条偏好，先在本次对话试用。
 
-**想直接试一下**　把这段发给助手。
+**想直接试一下**　[离线选择页](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup.html)提供四道可以直接复制的试题。也可以把下面这段发给助手。
 
 > 我的调研表原来有“甲组｜工具 A｜试过导出”和“乙组｜工具 B｜还没试”。后来我说“加上官网”，它却删掉了原来的内容。甲组官网是 https://a.example ，乙组还没查到。帮我修好表格，以后怎么少返工？
 
@@ -57,13 +57,13 @@
 
 **WorkBuddy**　下载 [WorkBuddy 专用包](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/ai-setup-workbuddy.zip)，按[腾讯官方说明](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)走“技能 → 添加技能 → 上传技能”，在新任务中选用。这个入口无需先连接 GitHub。压缩包结构已核对，WorkBuddy 实际导入与调用仍待验证。若无法导入，用对话版。
 
-**千问**　[千问 Go!](docs/platforms.md#千问-go-工作) 的个人技能在四个新任务中均已加载，完成了补列、只给网址、独立判断和按变化更新。完整版创建技能未通过平台审核。若需要全部 16 条，请走普通对话。停用时只关闭该自定义技能。
+**千问**　[千问 Go!](docs/platforms.md#千问-go-工作) 的个人技能在六个新任务中均已加载。它能保留仍有效的要求，也能在证据变化时修正原结论。完整版创建技能未通过平台审核。若需要全部 16 条，请走普通对话。停用时只关闭该自定义技能。
 
 ## 维护
 
-查看[实测结果与复测方法](tests/conversations.md)。助手能答对一次，仍需另行核对偏好是否保存、其他设备是否同步、提醒是否真正送达。参见[内容与平台计划](docs/roadmap.md)。发布时核对本页、平台说明和离线页的版本号。
+[同题对照与复测](tests/field-checks.md)记录技能在哪些情况下有帮助，以及哪些题不装也能做对。查看[以往实测](tests/conversations.md)。助手能答对一次，仍需另行核对偏好是否保存、其他设备是否同步、提醒是否真正送达。参见[内容与平台计划](docs/roadmap.md)。发布时核对本页、平台说明和离线页的版本号。
 
-**构建**　修改 `skills/ai-setup/references/` 后运行 `python3 tools/build.py` 生成对话版文本、离线选择页、Codex 和 WorkBuddy 两种 ZIP，以及四份文件的校验清单。阅读版 PDF 单独排版并在发布时追加校验。项目偏好工具需要 Python 3.9 或更新版本，只依赖标准库。用 `python3 -m unittest discover -s tests` 检查。Windows 装有 Python 启动器时可用 `py -3` 替代 `python3`。
+**构建**　修改 `skills/ai-setup/references/` 后运行 `python3 tools/build.py` 生成对话版文本、离线选择页、Codex 技能包、WorkBuddy 上传包与独立项目包，以及这五份文件的校验清单。阅读版 PDF 单独排版并在发布时追加校验。项目偏好工具需要 Python 3.9 或更新版本，只依赖标准库。用 `python3 -m unittest discover -s tests` 检查。Windows 装有 Python 启动器时可用 `py -3` 替代 `python3`。
 
 ## 隐私与许可
 
