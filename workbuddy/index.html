@@ -71,14 +71,14 @@ footer{border-width:1px;margin-top:16px}
 </div>
 <div id="officePanel">
 <p>在“专家·技能·连接器”里选“技能 → 添加技能 → 上传技能”，选下方 ZIP。在“已安装”检查 <b>ai-setup</b> 是否启用。已有同名技能，先比较并保留改动。</p>
-<div class="row"><a class="primary" href="https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.7.0/ai-setup-workbuddy.zip">下载办公技能包</a><a href="https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market" target="_blank" rel="noopener">腾讯技能说明</a></div>
+<div class="row"><a class="primary" href="https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.8.0/ai-setup-workbuddy.zip">下载办公技能包</a><a href="https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market" target="_blank" rel="noopener">腾讯技能说明</a></div>
 </div>
 <div id="projectPanel" hidden>
 <p>完整解压到空目录。在“这台电脑”打开含 README 和隐藏目录 <b>.codebuddy</b> 的 AI-Setup-WorkBuddy 文件夹。两个任务都使用这个本地代码项目。请勿将项目包上传到技能库。</p>
-<div class="row"><a class="primary" href="https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.7.0/AI-Setup-WorkBuddy-Project.zip">下载独立项目包</a><a href="https://github.com/yaowenhu-pm/ai-setup/blob/main/docs/workbuddy-project.md" target="_blank" rel="noopener">打开项目说明</a></div>
+<div class="row"><a class="primary" href="https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.8.0/AI-Setup-WorkBuddy-Project.zip">下载独立项目包</a><a href="https://github.com/yaowenhu-pm/ai-setup/blob/main/docs/workbuddy-project.md" target="_blank" rel="noopener">打开项目说明</a></div>
 </div>
 <details><summary>已下载？在本地核对 ZIP</summary>
-<p class="note">仅比对所选文件与 v1.7.0 发布包的 SHA-256。文件名可不同，重新压缩后的文件也可能不匹配。不会上传或解压文件。</p>
+<p class="note">仅比对所选文件与 v1.8.0 发布包的 SHA-256。文件名可不同，重新压缩后的文件也可能不匹配。不会上传或解压文件。</p>
 <label>选择原始 ZIP<br><input type="file" id="archive" accept=".zip"></label>
 <output id="digest" aria-live="polite"></output>
 </details>
@@ -106,7 +106,7 @@ footer{border-width:1px;margin-top:16px}
 <p class="note">只记录选项，无需粘贴对话或截图。离开或刷新页面后清空。如果要保留记录，请先复制。</p>
 </section>
 </main>
-<footer><span>AI Setup v1.7.0 · 仅限非商业使用</span><a href="https://github.com/yaowenhu-pm/ai-setup">GitHub 项目</a></footer>
+<footer><span>AI Setup v1.8.0 · 仅限非商业使用</span><a href="https://github.com/yaowenhu-pm/ai-setup">GitHub 项目</a></footer>
 <div id="notice" role="status"></div>
 <script>
 'use strict';
@@ -134,7 +134,7 @@ function receipt(route, answers, sources, separate, checked) {
   else if (matched === 2) status = separate
     ? '据填写记录，两次新任务均调用了所选来源的技能。'
     : '请核对是否分别新建了两个任务。';
-  return ['WorkBuddy · AI Setup v1.7.0 · ' + names[route] + '（自行记录）',
+  return ['WorkBuddy · AI Setup v1.8.0 · ' + names[route] + '（自行记录）',
     '文件核对　' + (checked || '未核对'),
     ...answers.map((a,i) => '第 ' + (i+1) + ' 题　' + labels[a] + '，' +
       (!sources[i] ? '来源未确认' : sources[i] === route ? '来源符合' : '其他来源')),
