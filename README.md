@@ -2,15 +2,27 @@
 
 **把反复交代的事变成下次也能用的习惯。** 先拿一件具体工作试一次，再决定哪些偏好要留下，哪些重复任务可以交给 AI。
 
-[读完整案例](docs/guide.md) · [给聊天助手的单文件](START.md) · [Codex 技能目录](skills/ai-setup) · [非商业使用条款](LICENSE)
+[八个实际案例](docs/guide.md) · [下载 Skill](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/ai-setup.zip) · [下载对话版](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup-ChatGPT.txt) · [非商业使用条款](LICENSE)
 
-## 先试一句
+## 一句话开始
 
-把下面这句话和项目链接一起交给能读网页的助手。如果手上是本地文件，上传 `START.md` 和自己的例子就可以开始。
+**用 Codex**　复制这一行。安装后在新对话中输入 `$ai-setup`，说一件你想改进的事。
 
-> 请读取 AI Setup，用我接下来给的一个实际问题演示怎样减少返工。先解决眼前的问题，再建议哪些规则值得保留。先不改我的任何设置。
+```text
+请把这个 Skill 安装到当前项目，保留现有配置，先不改偏好或定时任务。https://github.com/yaowenhu-pm/ai-setup/tree/main/skills/ai-setup
+```
 
-**例如**　“我让 AI 给调研表加一列官网，它却丢掉了原来的团队和试用记录。” 给出相关的两行样本即可。助手应先补回原字段，无法核实的内容留空标明，再给你一条可以在下次沿用的规则。
+**用 ChatGPT 或其他能读链接的助手**　复制这一行，然后给出一个真实例子。打不开链接时，直接上传[对话版文本](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup-ChatGPT.txt)。
+
+```text
+请按这份指南帮我解决一次返工，再推荐一条可以保留的规则，先不改设置。https://raw.githubusercontent.com/yaowenhu-pm/ai-setup/main/START.md
+```
+
+**想直接试一下**　把这段发给助手。
+
+> 我的调研表原来有“甲组｜工具 A｜试过导出”和“乙组｜工具 B｜还没试”。后来我说“加上官网”，它却删掉了原来的内容。甲组官网是 https://a.example ，乙组还没查到。帮我修好表格，以后怎么少返工？
+
+你应该拿回一张保留原有数据的四列表格，乙组的官网标为待查。随后助手可以建议一条规则，让后续补充默认保留此前要求。若只想修这一次，到这里就可以结束。
 
 ## 可以选哪些
 
@@ -23,13 +35,19 @@
 | 换电脑就要重新适应 | [Mac 和 Windows 的五个快捷键](skills/ai-setup/references/desktop.md)，包括微信后台全局截屏。 |
 | 经常跨站找资料 | [Ego Lite 与官方技能](skills/ai-setup/references/ego-lite.md)，从一个公开网页开始。 |
 
-## 怎么用
+## 安装与撤销
 
-**Codex**　交给支持安装 Skill 的 Codex 安装本项目的 `skills/ai-setup` 目录。也可以将该目录放入目标项目的 `.agents/skills/`。在新对话输入 `$ai-setup` 和具体问题。安装不会自动写入偏好或启用定时任务。
+**Codex**　也可以将 [Skill 压缩包](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/ai-setup.zip)解压到目标项目的 `.agents/skills/`，确认有 `.agents/skills/ai-setup/SKILL.md`。更新前先比较差异。要停用，移出该技能目录即可。若此前另外写过偏好或设置过任务，按[保存与撤销](skills/ai-setup/references/sync.md)和[定时任务](skills/ai-setup/references/tasks.md)分别处理。
 
 **ChatGPT 等对话助手**　提供 [START.md](START.md) 和任务，或上传打包后的纯文本文件。先看当次结果，再决定是否保存。当前助手不支持写入时，用它给出的短文本合并个人指令。
 
-**维护**　修改 `skills/ai-setup/references/` 后运行 `python3 tools/build.py` 生成单文件与本地压缩包。项目偏好工具需要 Python 3.9 或更新版本，只依赖标准库。用 `python3 -m unittest discover -s tests` 检查。Windows 装有 Python 启动器时可用 `py -3` 替代 `python3`。
+**WorkBuddy**　可以尝试在技能管理中上传 [Skill 压缩包](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/ai-setup.zip)，在新任务中选用。GitHub 连接成功只说明连接器已接入。若无法导入，用对话版。
+
+**千问**　先用上面的一行对话版指令加一件具体任务。没有写入权限时，结果仅用于本次对话。
+
+## 维护
+
+**构建**　修改 `skills/ai-setup/references/` 后运行 `python3 tools/build.py` 生成单文件与本地压缩包。项目偏好工具需要 Python 3.9 或更新版本，只依赖标准库。用 `python3 -m unittest discover -s tests` 检查。Windows 装有 Python 启动器时可用 `py -3` 替代 `python3`。
 
 ## 隐私与许可
 

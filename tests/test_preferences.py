@@ -16,11 +16,11 @@ class Preferences(unittest.TestCase):
         self.root = Path(directory.name)
         self.path = self.root / "AGENTS.md"
 
-    def cli(self, *args, expected=0):
+    def cli(self, *args, expected=0, **env):
         result = subprocess.run(
             [sys.executable, "-B", str(TOOL), *args], cwd=self.root,
-            capture_output=True, text=True,
-            env=dict(os.environ, CODEX_HOME=str(self.root / "codex-home")),
+            capture_output=True, encoding="utf-8",
+            env=dict(os.environ, CODEX_HOME=str(self.root / "codex-home"), **env),
         )
         self.assertEqual(result.returncode, expected, result.stderr or result.stdout)
         return result.stdout
@@ -76,6 +76,42 @@ class Preferences(unittest.TestCase):
         self.change("apply", "04")
         self.change("remove")
         self.assertEqual(self.path.read_bytes(), b"other private text\nafter")
+
+    def test_removing_block_keeps_later_rules_on_separate_lines(self):
+        # The original file had no final newline when the block was added.
+        for newline in (b"\n", b"\r\n"):
+            original = b"first" + newline + "原有规则".encode()
+            appended = "外部追加规则".encode() + newline
+            self.path.write_bytes(original)
+            self.change("apply", "01")
+            with self.path.open("ab") as out:
+                out.write(appended)
+            self.change("remove")
+            self.assertEqual(self.path.read_bytes(), original + newline + appended)
+
+    def test_checkout_converts_all_line_endings(self):
+        # Git may convert line endings on checkout. Actual rule edits must still fail.
+        for old, new in ((b"\n", b"\r\n"), (b"\r\n", b"\n")):
+            original = b"first" + old + b"second"
+            self.path.write_bytes(original)
+            self.change("apply", "01,04")
+            converted = self.path.read_bytes().replace(old, new)
+            self.path.write_bytes(converted)
+            self.change("verify", "01,04")
+            self.path.write_bytes(converted.replace(b"01.", b"02."))
+            self.change("remove", expected=2)
+            self.path.write_bytes(converted)
+            self.change("remove")
+            self.assertEqual(self.path.read_bytes(), original.replace(old, new))
+
+    def test_redirected_output_on_legacy_windows_code_page(self):
+        # An unencodable status message used to report failure after a successful write.
+        env = {"PYTHONIOENCODING": "cp1252"}
+        self.assertIn("独立判断", self.cli("export", "--ids", "01", **env))
+        self.cli("apply", "--target", self.path, "--ids", "01", **env)
+        self.assertTrue(self.path.exists())
+        self.cli("remove", "--target", self.path, **env)
+        self.assertFalse(self.path.exists())
 
     def test_corrupt_or_duplicate_markers(self):
         self.change("apply", "01")

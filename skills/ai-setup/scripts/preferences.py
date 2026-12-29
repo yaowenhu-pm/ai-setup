@@ -54,8 +54,15 @@ def split(data):
         raise ValueError(conflict)
     origin, _, newline, body = match.groups()
     start = match.start() - (len(newline) if origin == b"joined" else 0)
-    if start < 0 or raw[start:match.end()] != render(origin, newline, body):
+    if start < 0:
         raise ValueError(conflict)
+    block = raw[start:match.end()]
+    if block != render(origin, newline, body):
+        # Accept only a full LF/CRLF checkout conversion of a valid v1 block.
+        other = b"\n" if newline == b"\r\n" else b"\r\n"
+        prior = render(origin, other, body.replace(newline, other))
+        if block != prior.replace(other, newline):
+            raise ValueError(conflict)
     return raw[:start], body, raw[match.end():], origin, newline
 
 
@@ -130,6 +137,9 @@ def main():
             fromfile="现有托管区", tofile="拟写入托管区", n=max(len(body), len(desired))
         ))
     elif action == "remove":
+        # A separator that we supplied now belongs between two user rules.
+        if origin == b"joined" and before and after and not before.endswith(b"\n"):
+            before += newline
         remaining = before + after
         save(path, original, None if not remaining and origin == b"new" else remaining)
         print("已撤销托管区")
@@ -140,6 +150,9 @@ def main():
 
 
 if __name__ == "__main__":
+    # A redirected Windows stream can use a code page unable to encode Chinese.
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    sys.stderr.reconfigure(encoding="utf-8", newline="\n")
     try:
         sys.exit(main())
     except (OSError, ValueError) as error:
