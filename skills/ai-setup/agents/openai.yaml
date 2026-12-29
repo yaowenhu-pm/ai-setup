@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI Setup"
+  short_description: "从真实任务提炼协作偏好，调整定时提醒，减少重复交代和返工"
+  default_prompt: "用 $ai-setup 帮我找出一件反复交代的事，先给一次改进示例，再让我选择要不要长期保留。"

@@ -1,0 +1,7 @@
+AI Setup by yaowenhu-pm
+Required Notice: Copyright (c) 2026 yaowenhu-pm
+Source: https://github.com/yaowenhu-pm/ai-setup
+Noncommercial use only.
+Code: PolyForm Noncommercial License 1.0.0 (see PolyForm-Noncommercial-1.0.0.txt).
+Instructions, templates and documentation: CC BY-NC 4.0 (see CC-BY-NC-4.0.txt).
+External applications and linked third-party skills retain their respective licenses.
