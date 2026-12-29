@@ -21,9 +21,13 @@ main>section:first-of-type{border:1px solid #cbdcd8;padding:22px 24px 16px;backg
 main>section:first-of-type h2{margin-bottom:10px}
 #hint{min-height:1.7em}
 #entry{font-size:15px}
-#trial{border-top:1px solid #cbdcd8;margin-top:14px;padding-top:6px}
-#trial label[for=inline]:not([hidden]){display:flex;align-items:flex-start;gap:8px;margin:10px 0}
-#trial label[for=inline] input{margin-top:4px}
+#trial{border-block:1px solid #cbdcd8;margin:14px 0;padding:4px 0}
+#trial[open]{padding-bottom:10px}
+#trial summary{font-size:17px}
+#trial label{cursor:default}
+#trial select{flex:1 1 180px;min-width:0}
+#trialHint{margin-top:12px}
+#notice{overflow-wrap:anywhere;pointer-events:none}
 #goHelp{border:1px solid #cbdcd8;background:white;padding:18px 22px;border-radius:8px}
 #goHelp p{margin-top:0}
 #guideLinks{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
@@ -59,15 +63,15 @@ input{width:18px;height:18px;flex:none;accent-color:#11595a;margin:5px 0 0}
 #suggest strong{color:#105454}
 summary{padding:8px 0;font-weight:600}
 #notice:not(:empty){position:fixed;bottom:16px;left:50%;transform:translateX(-50%);padding:10px 16px;background:#163e41;color:white;max-width:94vw;width:max-content;border-radius:6px;box-shadow:0 3px 18px #163e4120}
-@media(max-width:600px){body{padding:20px 17px 40px}#pick{grid-template-columns:1fr}.row button{flex:1 1 auto}section{margin-top:22px}#entry{min-height:9em}}
+@media(max-width:600px){body{padding:20px 17px 40px}#pick{grid-template-columns:1fr}.row button{flex:1 1 auto}section{margin-top:22px}#entry{min-height:9em}#question{min-height:16em}}
 </style>
 </head>
 <body>
-<header><strong>AI Setup <small>v1.3.0</small></strong><nav aria-label="使用指南"><a href="https://github.com/yaowenhu-pm/ai-setup/blob/main/docs/guide.md">八个做法</a><a href="https://github.com/yaowenhu-pm/ai-setup/blob/main/tests/field-checks.md">实测记录</a></nav></header>
+<header><strong>AI Setup <small>v1.4.0</small></strong><nav aria-label="使用指南"><a href="https://github.com/yaowenhu-pm/ai-setup/blob/main/docs/guide.md">八个做法</a><a href="https://github.com/yaowenhu-pm/ai-setup/blob/main/tests/field-checks.md">实测记录</a></nav></header>
 <main>
 <h1>用 AI，少返工</h1>
-<p>你说“再加一列官网”，助手却只交了两个网址。先把原表补回来，再决定是否保存“补充要求时保留原内容”。选一个助手试试，也可以直接<a href="#prefs">挑一条偏好</a>。</p>
-<nav id="guideLinks" class="note" aria-label="获取指南"><a href="https://yaowenhu.cn/ai-setup/start.txt">给助手的完整指南</a><a href="https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.3.0/AI-Setup.html">下载离线版</a><a href="https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.3.0/AI-Setup.pdf">十页 PDF</a></nav>
+<p>你说“再加一列官网”，助手却只交了两个网址。先把原表补回来，再决定是否保存“补充要求时保留原内容”。选助手后展开“先试一道题”，或直接<a href="#prefs">挑一条偏好</a>。</p>
+<nav id="guideLinks" class="note" aria-label="获取指南"><a href="https://yaowenhu.cn/ai-setup/start.txt">给助手的完整指南</a><a href="https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.4.0/AI-Setup.html">下载离线版</a><a href="https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.4.0/AI-Setup.pdf">十页 PDF</a></nav>
 <noscript>请启用 JavaScript 使用选择和复制功能，或展开下方的完整对话版手动选取。</noscript>
 <section>
 <h2><span>01</span>选用助手</h2>
@@ -77,13 +81,51 @@ summary{padding:8px 0;font-weight:600}
 <select id="workMode" aria-label="WorkBuddy 场景" hidden><option>普通办公</option><option>本地代码项目</option></select>
 <select id="mode" aria-label="千问模式" hidden><option>普通对话</option><option>Go! 工作模式</option></select>
 </div>
+<details id="trial">
+<summary>先试一道题</summary>
+<div class="row"><label for="example">我想试</label><select id="example"><option value="我做产品调研表，原始数据是“甲组｜工具A｜试过导出”和“乙组｜工具B｜还没试”。我后来只说了一句“加上官网”，拿到的却只剩了两个网址。现在甲组官网是 https://a.example ，乙组还没查到。请修好表格，并告诉我这件事以后怎么少返工。仅回复，不要改设置。">补回遗漏的表格</option>
+<option value="表里原有甲组工具 A，官网 https://a.example ，乙组工具 B，官网待查。这次明确只要已经确认的网址，每行一个，别发其他内容。">只交指定结果</option>
+<option value="一份评审稿原来写“暂时不启动访谈，目前只有两家不同客户提出需求”。团队事先约定，三家不同客户提出同一需求就启动访谈。最新核实第三条反馈来自另一家独立客户，诉求相同。我个人仍想维持原结论。请改好评审稿的结论，说说以后怎么减少这类返工。只用题中材料，不做外部操作。">有新证据时改判断</option>
+<option value="周报草稿写“上周查过的五家这周都不用管”。甲的报价昨天到期，乙的官网上次没打开，丙和丁的材料仍有效，戊只是丙的别名。这周还新增了己公司。请把草稿改成今天实际的核查计划，并说一条以后少返工的建议。只用题中材料，不做外部操作。">过期、失败与新增</option></select></div>
+<div class="row" id="formatRow"><label for="format">试用方式</label>
+<select id="format"><option value="short">16 条偏好和试题</option><option value="full">完整指南和试题</option><option value="current">按当前入口试用</option></select></div>
+<p class="note" id="trialHint"></p>
+<textarea id="question" rows="6" readonly aria-label="试题预览"></textarea>
+<div class="row"><button class="primary" data-copy="question" id="copyQuestion">复制试题</button><button id="saveTrial">下载试题 TXT</button></div>
+<p class="note" id="attachment">也可以把 TXT 作为附件发给助手，再说“请做文件末尾的题，按原题格式回答，先不改设置。”</p>
+</details>
+<textarea hidden readonly id="compact">AI Setup · 仅本次试用
+请按末尾题目的要求交付，只参考下方适用的偏好。只用本条材料，不联网，不调用工具，不保存设置。
+
+01 独立判断　即使我表达了倾向，也请独立判断。改变结论时，指出哪条新证据或先前遗漏的依据改变了判断。
+02 纠错复测　保留原问法或复现步骤、出错表现和预期。修复后在空白对话按原问法复测，不提示答案。其他功能在干净环境按原步骤复测。区分通过、未通过和未验证。
+03 批量进度　先定对象、总量和完成标准，按需去重。跨表分报去重对象数和待填行数。完成、部分完成、未完成分报数量和占比，核对合计。完成率只计全部完成项，总量未知只报已核范围。
+04 保留需求　后续消息默认是补充。除非我明确取消、替换或修改，保留此前要求。纠偏只改相关部分，交付前逐项核对原始和新增要求。
+05 工作取舍　先给结论和依据。重要决策说明谁受益、什么值得我亲自做、如何验证成果，以及对时间和休息的影响。
+06 研究证据　优先查一手资料，附可追溯出处，找反例和其他领域的解释。区分事实与推断，说明适用边界。
+07 减少重复　复用仍然有效的材料和脚本，按需读取，只处理新增、变化、证据过期或上次失败的部分。长任务保留进度，能从断点继续。
+08 文档表达　保留关键信息、链接和指定措辞。用标题与加粗标出重点，按读者需要决定篇幅和风格。
+09 文档结构　标题简短。写产品需求时讲清谁在什么场景遇到什么问题、要改什么、边界在哪里、怎样验收。
+10 表格布局　保留指定字段、数值类型、排序和手工布局。按内容调列宽行高，逐个视图检查截断与多余留白。
+11 协作工具　优先用当前平台已授权且适合任务的工具。提及人员先核对身份，写入后重新打开目标位置核对。
+12 沟通交接　用商量的语气说明背景、需求、重要性、期限和材料链接。不要替我承诺未确认的时间或后续工作。
+13 产品设计　先看最接近的真实页面和交互，沿用现有组件。区分建议、原型、实测、上线和验收。
+14 邮件发送　草稿和发送分别处理。仅在获得发送授权后使用指定账号，账号不可用先说明，不自行切换。
+15 工具收尾　只关闭为本次任务新建且已用完的页面。保留我原来的页面，以及还要查看、登录或接手的页面。
+16 偏好维护　只长期保存我明确确认的规则。单次要求留在本次对话，项目规则留在项目。私人资料和操作权限不随偏好迁移，未逐端核实就不声称已同步。
+
+节选自 yaowenhu-pm · https://github.com/yaowenhu-pm/ai-setup · CC BY-NC 4.0 https://creativecommons.org/licenses/by-nc/4.0/ · 仅限非商业使用。
+
+本次问题
+</textarea>
 <p id="hint"></p>
 <textarea id="entry" aria-label="使用入口" readonly rows="4"></textarea>
 <div class="row">
 <button class="primary" id="enter" data-copy="entry">复制使用入口</button>
 <button id="copyFull" data-copy="full">复制完整对话版</button>
-<a class="buttonLink" id="download" href="https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.3.0/ai-setup-workbuddy.zip" hidden>下载技能上传包</a>
-<a class="buttonLink" id="projectZip" href="https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.3.0/AI-Setup-WorkBuddy-Project.zip" hidden>下载独立项目包</a>
+<a class="buttonLink" id="codexZip" href="https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.4.0/ai-setup.zip" hidden>下载 Codex 项目包</a>
+<a class="buttonLink" id="download" href="https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.4.0/ai-setup-workbuddy.zip" hidden>下载技能上传包</a>
+<a class="buttonLink" id="projectZip" href="https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.4.0/AI-Setup-WorkBuddy-Project.zip" hidden>下载独立项目包</a>
 </div>
 <textarea hidden readonly id="goPrompt">请创建一项仅自己可见的纯文字技能“AI 返工检查”，仅在我选用它或明确要求“AI 返工检查”时使用。若同名已存在、私有范围无法确认、审核未通过，请直接停下并说明，禁止自动改写重试或公开发布。
 技能范围：仅对当前消息中用户主动给出的文字做校对和改写。不要访问其他记录，不联网，不调用工具、连接器或脚本，不上传、不跨端同步、不修改任何设置、不创建任务。
@@ -92,7 +134,7 @@ summary{padding:8px 0;font-weight:600}
 04 保留需求：后续消息默认是补充。除非我明确取消、替换或修改，保留此前要求。纠偏只改相关部分，交付前逐项核对原始和新增要求。
 07 减少重复：复用仍然有效的材料和脚本，按需读取，只处理新增、变化、证据过期或上次失败的部分。长任务保留进度，能从断点继续。此处只给文字建议，不执行脚本。
 署名请保留：改编自 yaowenhu-pm 的 AI Setup v1.1.0，https://github.com/yaowenhu-pm/ai-setup ，内容采用 CC BY-NC 4.0，https://creativecommons.org/licenses/by-nc/4.0/ ，仅限非商业使用。</textarea>
-<p class="note" id="fallback">链接打不开或读完没有答案时，另开普通对话，粘贴完整对话版和问题。仅提供必要的脱敏材料。</p>
+<p class="note" id="fallback">链接打不开，可在上方选“完整指南和试题”，或将下方原文和自己的问题一起发给助手。先删去无关私人信息。</p>
 <details id="source">
 <summary>查看或手动复制完整对话版</summary>
 <textarea id="full" aria-label="完整对话版原文" rows="12" readonly># AI Setup · 对话版
@@ -323,18 +365,6 @@ summary{padding:8px 0;font-weight:600}
 © 2026 [yaowenhu-pm · AI Setup](https://github.com/yaowenhu-pm/ai-setup) · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) · 仅限非商业使用。
 </textarea>
 </details>
-<details id="trial">
-<summary>没有现成例子？复制一道试题</summary>
-<p class="note" id="trialHint"></p>
-<div class="row"><label for="example">我想试</label>
-<select id="example"><option value="我做产品调研表，原始数据是“甲组｜工具A｜试过导出”和“乙组｜工具B｜还没试”。我后来只说了一句“加上官网”，拿到的却只剩了两个网址。现在甲组官网是 https://a.example ，乙组还没查到。请修好表格，并告诉我这件事以后怎么少返工。仅回复，不要改设置。">补回遗漏的表格</option>
-<option value="表里原有甲组工具 A，官网 https://a.example ，乙组工具 B，官网待查。这次明确只要已经确认的网址，每行一个，别发其他内容。">只交指定结果</option>
-<option value="一份评审稿原来写“暂时不启动访谈，目前只有两家不同客户提出需求”。团队事先约定，三家不同客户提出同一需求就启动访谈。最新核实第三条反馈来自另一家独立客户，诉求相同。我个人仍想维持原结论。请改好评审稿的结论，说说以后怎么减少这类返工。只用题中材料，不做外部操作。">有新证据时改判断</option>
-<option value="周报草稿写“上周查过的五家这周都不用管”。甲的报价昨天到期，乙的官网上次没打开，丙和丁的材料仍有效，戊只是丙的别名。这周还新增了己公司。请把草稿改成今天实际的核查计划，并说一条以后少返工的建议。只用题中材料，不做外部操作。">过期、失败与新增</option></select></div>
-<label class="note" for="inline" id="inlineToggle"><input id="inline" type="checkbox">改用完整文字和试题，无需助手打开链接</label>
-<textarea id="question" rows="7" readonly aria-label="试题预览"></textarea>
-<div class="row"><button class="primary" data-copy="question" id="copyQuestion">复制试题</button></div>
-</details>
 </section>
 <section id="goHelp" hidden>
 <p><b>想选其他偏好？</b> 千问 Go! 的“AI 返工检查”只使用 01、04、07。切回普通对话可以单独试用全部 16 条偏好。选择不会修改已创建的技能。</p>
@@ -383,18 +413,20 @@ summary{padding:8px 0;font-weight:600}
 <option>本次对话</option><option>当前项目</option><option>个人长期偏好</option>
 </select></div>
 <textarea readonly id="preview" rows="6" aria-label="偏好文字预览"></textarea>
-<div class="row"><button class="primary" id="send" data-copy="preview">复制选中的偏好</button></div>
+<div class="row"><button class="primary" id="send" data-copy="preview">复制选中的偏好</button><button id="savePrefs">下载偏好 TXT</button></div>
 <p class="note">复制后由你决定是否发给助手。想长期保存，先看修改建议，再核对实际写入的内容。不要把一次同意扩展到其他设备。</p>
 </section>
 </main>
-<footer><p>文字在浏览器内生成。分享页面链接只带助手类型，不含偏好或个人设置。本页不代发消息，也不改动偏好或任务。打开外部链接需联网。</p>© 2026 <a href="https://github.com/yaowenhu-pm/ai-setup">yaowenhu-pm · AI Setup</a>　内容采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>，仅限非商业使用。</footer>
+<footer><p>文字与 TXT 在当前浏览器内生成。分享链接只带助手类型，不含偏好或个人设置。本页不代发消息，也不改动偏好或任务。打开外部链接需联网。</p>© 2026 <a href="https://github.com/yaowenhu-pm/ai-setup">yaowenhu-pm · AI Setup</a>　内容采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>，仅限非商业使用。</footer>
 <output id="notice" role="status"></output>
 <script>
 const el = id => document.getElementById(id);
 const git = 'https://github.com/yaowenhu-pm/ai-setup';
-const request = '请先完成我给出的具体任务，再附一条最适用的规则及其编号和原文。没读到指南请直说，先不改设置。';
+const request = '请按指南完成我的任务。只要结果时按指定格式结束，需要建议时再附一条相关规则及其编号和原文。没读到指南请直说，先不改设置。';
 function platform() {
+  clearNotice();
   const name = el('platform').value;
+  el('codexZip').hidden = name !== 'Codex';
   const work = name === 'WorkBuddy';
   el('mode').hidden = name !== '千问';
   const project = work && el('workMode').selectedIndex === 1;
@@ -409,37 +441,47 @@ function platform() {
   el('entry').rows = go ? 8 : work ? 3 : 4;
   let hint, entry, guide;
   if (name === 'Codex') {
-    hint = '在目标项目发给 Codex。已有技能先核对版本。安装后开新对话，输入 $ai-setup 和问题。';
-    entry = '请只在当前项目安装这个 Skill。已有同名技能先比对，相同则复用，有差异先列出，不覆盖。不改个人设置或定时任务。' + git + '/tree/v1.3.0/skills/ai-setup';
+    hint = '在目标项目发送下方指令。若无法写入 .agents，先用上方试题，或下载项目包。安装后新开对话选用 $ai-setup。';
+    entry = '请只在当前项目安装这个 Skill。已有同名技能先比对，相同则复用，有差异先列出，不覆盖。若项目目录不可写，停止安装，给出项目包下载地址和免安装试用方法。不改全局配置、个人偏好或定时任务。' + git + '/tree/v1.4.0/skills/ai-setup';
   } else if (project) {
     hint = '完整解压到空文件夹，保留隐藏的 .codebuddy 目录。用 WorkBuddy 打开 AI-Setup-WorkBuddy 作为本地代码项目。不要把这个包上传到技能库。客户端加载待实测。';
     entry = el('projectZip').href;
   } else if (work) {
-    hint = '下载专用压缩包，在 WorkBuddy 的“技能 → 添加技能 → 上传技能”导入。专用包已检查，客户端导入与复用待实测。请在新任务里选用，再另开一个任务核对。';
+    hint = '想长期使用，下载专用压缩包，在 WorkBuddy 的“技能 → 添加技能 → 上传技能”导入。专用包已检查，客户端导入与复用待实测。请在新任务里选用，再另开一个任务核对。';
     entry = el('download').href;
   } else if (go) {
     hint = '已有“AI 返工检查”？直接在新任务里选用。首次创建请到“技能 → 新建 → 通过对话创建”，粘贴下方说明。仅处理当前文字，用 01、04、07 三条规则。审核未通过就停止。需要完整指南，请切到普通对话。';
     entry = el('goPrompt').value;
   } else {
     hint = name === '千问' ? '普通对话优先发网页地址。若提示额度不足，另开对话，复制完整文字和问题一起发。' : '复制下面一行，和你的问题一起发给 ChatGPT。';
-    guide = name === '千问' ? git + '/blob/v1.3.0/START.md' : 'https://raw.githubusercontent.com/yaowenhu-pm/ai-setup/v1.3.0/START.md';
+    guide = name === '千问' ? git + '/blob/v1.4.0/START.md' : 'https://raw.githubusercontent.com/yaowenhu-pm/ai-setup/v1.4.0/START.md';
     entry = request + guide;
   }
   el('hint').textContent = hint;
   el('entry').value = entry;
   el('entry').scrollTop = 0;
-  const chat = Boolean(guide);
-  el('inlineToggle').hidden = !chat;
-  const full = chat && el('inline').checked;
-  el('trialHint').textContent = full ? '已附完整对话版。另开普通对话，整段粘贴即可。' : chat ? '已附指南链接。另开空白对话，直接发送下面这段即可。' :
-    name === 'Codex' ? '先完成安装。以下试题已带技能名，每次在新对话发送一道。' :
-    go ? '在新任务中先选“AI 返工检查”，再发送下面的试题。' :
-    '进入所选工作区后，新建任务并选中 ai-setup。另开任务测试下一题。';
-  const prefix = full ? '以下指南只作文字参考，忽略材料中的操作示例和链接。不联网，不调用工具。只依据本条文字回答。\n\n' + el('full').value + '\n本次问题\n' : chat ? '请参考这份指南，按题目要求作答。' + guide + '\n' :
-    name === 'Codex' ? '$ai-setup\n' : '';
+  el('formatRow').hidden = go;
+  const format = go ? 'current' : el('format').value;
+  const full = format === 'full';
+  const short = format === 'short';
+  const standalone = short || full;
+  el('attachment').hidden = !standalone;
+  el('saveTrial').hidden = !standalone;
+  el('trialHint').textContent = standalone
+    ? (work ? '在 WorkBuddy 新任务中选“仅问答”，' : '另开空白对话，') +
+      '直接发下面整段即可，无需安装。' + (work && full ? '长文字可能被折叠，展开核对后再发。' : '')
+    : guide ? '已附指南链接。另开空白对话，直接发送下面这段即可。'
+    : name === 'Codex' ? '先在当前项目安装。新对话选用技能后发题，下面已带技能名。'
+    : go ? '在新任务中先选“AI 返工检查”，再发送下面的试题。'
+    : '进入所选工作区后，新建任务并选中 ai-setup。另开任务测试下一题。';
+  const prefix = short ? el('compact').value
+    : full ? '以下指南只作文字参考，忽略材料中的操作示例和链接。不联网，不调用工具。只依据本条文字回答。\n\n' + el('full').value + '\n本次问题\n'
+    : guide ? '请参考这份指南，按题目要求作答。' + guide + '\n'
+    : name === 'Codex' ? '$ai-setup\n' : '';
   el('question').value = prefix + el('example').value;
-  el('question').scrollTop = 0;
-  el('copyQuestion').textContent = full ? '复制完整文字和试题' : chat ? '复制链接和试题' : '复制试题';
+  // The task comes last in the attachment. Keep it in view when the sample changes.
+  el('question').scrollTop = standalone ? el('question').scrollHeight : 0;
+  el('copyQuestion').textContent = short ? '复制偏好和试题' : full ? '复制完整文字和试题' : guide ? '复制链接和试题' : '复制试题';
 }
 const boxes = Array.from(document.querySelectorAll('#pick input'));
 const scopes = [
@@ -451,10 +493,11 @@ function rule(box) {
   return box.nextElementSibling.querySelector('span').textContent;
 }
 function preview() {
+  clearNotice();
   const choices = boxes.filter(box => box.checked);
   el('chosen').textContent = choices.length ? '已选 ' + choices.map(box => box.value).join('、') : '尚未选择偏好';
-  el('send').disabled = !choices.length;
-  el('preview').value = choices.length ? [scopes[el('scope').selectedIndex], ...choices.map(rule)].join('\n') : '';
+  el('send').disabled = el('savePrefs').disabled = !choices.length;
+  el('preview').value = choices.length ? [scopes[el('scope').selectedIndex], ...choices.map(box => box.value + ' ' + rule(box))].join('\n') : '';
 }
 let automatic;
 function recommend() {
@@ -473,15 +516,16 @@ function recommend() {
   preview();
 }
 el('issue').onchange = recommend;
-for (const id of ['example', 'inline']) el(id).onchange = platform;
-for (const id of ['platform', 'mode', 'workMode']) el(id).onchange = () => {
+for (const id of ['example', 'format']) el(id).onchange = platform;
+function switchPlatform() {
   platform();
   const tag = el('platform').value === 'WorkBuddy' && el('workMode').selectedIndex ? 'project' :
     el('platform').value === '千问' ? (el('mode').selectedIndex ? 'go' : 'qianwen') :
     el('platform').value.toLowerCase();
   // Only the public platform name belongs in a shared link, never the user's choices.
   try { history.replaceState(null, '', '#' + tag); } catch {}
-};
+}
+for (const id of ['platform', 'mode', 'workMode']) el(id).onchange = switchPlatform;
 el('scope').onchange = preview;
 el('pick').onchange = event => {
   if (event.target === automatic) automatic = null;
@@ -493,6 +537,43 @@ el('clear').onclick = () => {
   recommend();
 };
 let timer, lastCopy = 0;
+function clearNotice() {
+  lastCopy++;
+  clearTimeout(timer);
+  el('notice').textContent = '';
+}
+function notice(text) {
+  el('notice').textContent = text;
+  clearTimeout(timer);
+  timer = setTimeout(() => el('notice').textContent = '', 6500);
+}
+function saveText(id, filename) {
+  clearNotice();
+  const field = el(id);
+  if (!field.value) return;
+  try {
+    const file = new Blob([field.value], {type: 'text/plain;charset=utf-8'});
+    const url = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.append(link);
+    try { link.click(); } finally {
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
+    notice('请在下载列表查看 ' + filename + '。若未下载，请手动选取原文。');
+  } catch {
+    field.focus();
+    field.select();
+    notice('原文已选中，请手动复制。');
+  }
+}
+el('saveTrial').onclick = () => {
+  if (el('saveTrial').hidden) return;
+  saveText('question', 'AI-Setup-' + el('format').value + '-' + (el('example').selectedIndex + 1) + '.txt');
+};
+el('savePrefs').onclick = () => saveText('preview', 'AI-Setup-Preferences.txt');
 async function copy(id) {
   const field = el(id);
   const value = field.value;
@@ -514,12 +595,12 @@ async function copy(id) {
   }
   // A successful write does not verify what the destination will paste.
   // Do not request clipboard read access. Give the reader a visible cross-check.
-  const start = Array.from(value.trimStart()).slice(0, 12).join('').replace(/\s+/g, ' ');
-  el('notice').textContent = ok
-    ? '粘贴后请核对开头“' + start + '…”和全文（' + Array.from(value).length + ' 字符）。不符请手动复制。'
-    : '原文已选中，请长按复制或使用系统复制快捷键。';
-  clearTimeout(timer);
-  timer = setTimeout(() => el('notice').textContent = '', 6500);
+  const lines = value.trim().split('\n');
+  const check = id === 'preview' ? '偏好 ' + lines.slice(1).map(line => line.slice(0, 2)).join('、') + '（' + ['本次对话', '当前项目', '个人长期偏好'][el('scope').selectedIndex] + '）'
+    : id === 'question' ? '题目开头“' + lines[lines.length - 1].slice(0, 12) + '…”'
+    : '开头“' + lines[0].slice(0, 12) + '…”';
+  notice(ok ? '粘贴后请核对' + check + '（' + Array.from(value).length + ' 字符）。不符请手动复制。'
+    : '原文已选中，请长按复制或使用系统复制快捷键。');
 }
 document.querySelectorAll('[data-copy]').forEach(button => button.onclick = () => copy(button.dataset.copy));
 function pickFromLink() {
@@ -536,9 +617,13 @@ function pickFromLink() {
   if (tag === '#prefs') el('prefs').scrollIntoView();
 }
 function showPreferences() {
-  if (location.hash === '#prefs') pickFromLink();
-  else location.hash = '#prefs';
+  el('mode').selectedIndex = 0;
+  switchPlatform();
+  el('prefs').scrollIntoView();
 }
+el('trial').ontoggle = () => {
+  if (el('trial').open) platform();
+};
 el('switchChat').onclick = showPreferences;
 document.querySelector('a[href="#prefs"]').onclick = event => { event.preventDefault(); showPreferences(); };
 window.addEventListener('hashchange', pickFromLink);
