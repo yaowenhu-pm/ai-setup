@@ -134,7 +134,7 @@ class Distribution(unittest.TestCase):
             self.assertIn("> " + question + "\n", platform)
 
     def test_public_artifacts_exclude_private_data(self):
-        parts = [self.start, (self.repo / "dist/AI-Setup.html").read_text(encoding="utf-8")]
+        parts = [self.start, (self.repo / "dist/AI-Setup-Trial.txt").read_text(encoding="utf-8"), (self.repo / "dist/AI-Setup.html").read_text(encoding="utf-8")]
         for filename in ("ai-setup.zip", "ai-setup-workbuddy.zip", WORKBUDDY_PROJECT):
             with ZipFile(self.repo / "dist" / filename) as archive:
                 parts.extend(archive.read(member).decode("utf-8") for member in archive.infolist())
@@ -148,7 +148,7 @@ class Distribution(unittest.TestCase):
     def test_manifest_and_reproducible_assets(self):
         out = self.repo / "dist"
         files = ("AI-Setup-ChatGPT.txt", "AI-Setup.html", "ai-setup-workbuddy.zip", "ai-setup.zip",
-                 WORKBUDDY_PROJECT)
+                 WORKBUDDY_PROJECT, "AI-Setup-Trial.txt")
         before = {name: (out / name).read_bytes() for name in files}
         manifest = "".join(f"{sha256(data).hexdigest()}  {name}\n" for name, data in before.items())
         self.assertEqual((out / "SHA256SUMS.txt").read_bytes(), manifest.encode("ascii"))

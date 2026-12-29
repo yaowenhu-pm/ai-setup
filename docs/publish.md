@@ -1,13 +1,13 @@
 # 网页与发版
 
-[试用页](https://yaowenhu.cn/ai-setup/)和[给助手的正文](https://yaowenhu.cn/ai-setup/start.txt)分别对应已发布的 AI-Setup.html 和 AI-Setup-ChatGPT.txt。网页由 GitHub Pages 提供。选项在本地处理，外部网页依各自服务条款运行。个人设置和聊天内容不属于发布物。
+[试用页](https://yaowenhu.cn/ai-setup/)、[给助手的正文](https://yaowenhu.cn/ai-setup/start.txt)和[免安装首题](https://yaowenhu.cn/ai-setup/try.txt)对应下表的三个文件。网页由 GitHub Pages 提供。选项在本地处理，外部网页依各自服务条款运行。个人设置和聊天内容不属于发布物。
 
 ## 准备版本
 
 1. 在 tools/reader.py 更新 VERSION。核对首页、平台说明、千问指南的当前版本。历史测试保留当时使用的版本。
 2. 在干净目录运行 `python3 -B tools/build.py` 和 `python3 -B -m unittest discover -s tests -v`。运行 `node tests/reader-modes.cjs` 检查模式切换。确认 START.md 与实际生成的对话版一致。对照原问题另做新会话测试。
-3. 更新阅读版 PDF 并检查排版和链接。在 dist 目录运行 `shasum -a 256 AI-Setup.pdf >> SHA256SUMS.txt`。每次重新构建后只追加一次。运行 `shasum -a 256 -c SHA256SUMS.txt`，确认六个目标文件都在清单内。
-4. 对待发布提交在三个系统执行 Verify release。通过后发布六份文件和校验清单。从指定版本和最新版本两条路径下载，分别核对文件内容。
+3. 更新阅读版 PDF 并检查排版和链接。在 dist 目录运行 `shasum -a 256 AI-Setup.pdf >> SHA256SUMS.txt`。每次重新构建后只追加一次。运行 `shasum -a 256 -c SHA256SUMS.txt`，确认七个目标文件都在清单内。
+4. 对待发布提交在三个系统执行 Verify release。通过后发布七份文件和校验清单。从指定版本和最新版本两条路径下载，分别核对文件内容。
 
 ## 更新网页
 
@@ -17,9 +17,10 @@
 | --- | --- |
 | AI-Setup.html | index.html |
 | AI-Setup-ChatGPT.txt | start.txt |
+| AI-Setup-Trial.txt | try.txt |
 
-发布后在未登录状态重新获取两个网页文件，与发布物逐字节核对。浏览器检查六个入口、四道试题、复制完整文字及切回普通对话。选择页仅在链接中记录助手类型，检查分享链接不带个人选择。
+发布后在未登录状态重新获取三个网页文件，与发布物逐字节核对。浏览器检查六个入口、四道试题、短版及全文下载、偏好导出和切回普通对话。选择页仅在链接中记录助手类型，检查分享链接不带个人选择。
 
 ## 回退
 
-如果网页不可用，仍可下载上一版离线页和对话版。需要回退时，从上一次验证通过的版本提取这两个文件，在 gh-pages 提交新的恢复记录，再次核对公开内容。项目偏好不是网页的一部分，按[项目工具说明](../skills/ai-setup/references/sync.md#codex-项目工具)独立管理。
+如果网页不可用，仍可下载上一版离线页和对话版。需要回退时，从上一次验证通过的版本提取对应文件，在 gh-pages 提交新的恢复记录，再次核对公开内容。项目偏好不是网页的一部分，按[项目工具说明](../skills/ai-setup/references/sync.md#codex-项目工具)独立管理。

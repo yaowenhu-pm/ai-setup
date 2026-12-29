@@ -71,7 +71,8 @@ def build():
     workbuddy = out / "ai-setup-workbuddy.zip"
     project = out / "AI-Setup-WorkBuddy-Project.zip"
     chat.write_bytes(content.encode("utf-8"))
-    build_reader(ROOT, out)
+    trial = out / "AI-Setup-Trial.txt"
+    trial.write_bytes(build_reader(ROOT, out).encode("utf-8"))
     package(codex, ((name, source(name)) for name in FILES))
     # The standalone skill needs no scripts, additional references or private paths.
     license_path = "licenses/CC-BY-NC-4.0.txt"
@@ -81,7 +82,7 @@ def build():
     project_files = [(f".codebuddy/skills/ai-setup/{name}", text) for name, text in skill_files]
     project_files.append(("README.md", source("docs/workbuddy-project.md", root=ROOT)))
     package(project, project_files, root="AI-Setup-WorkBuddy")
-    assets = (chat, out / "AI-Setup.html", workbuddy, codex, project)
+    assets = (chat, out / "AI-Setup.html", workbuddy, codex, project, trial)
     sums = "".join(f"{sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
                    for path in assets)
     (out / "SHA256SUMS.txt").write_bytes(sums.encode("ascii"))

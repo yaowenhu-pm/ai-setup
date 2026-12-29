@@ -4,10 +4,10 @@ from pathlib import Path
 import re
 
 
-VERSION = "v1.3.0"
+VERSION = "v1.4.0"
 
 
-def build_reader(root: Path, out: Path) -> None:
+def build_reader(root: Path, out: Path) -> str:
     def read(name):
         path = root.resolve() / name
         if path.resolve() != path:
@@ -30,6 +30,16 @@ def build_reader(root: Path, out: Path) -> None:
     titles = ("补回遗漏的表格", "只交指定结果", "有新证据时改判断", "过期、失败与新增")
     examples = "\n".join(f'<option value="{escape(q)}">{title}</option>'
                          for q, title in zip(questions, titles))
+    compact = (
+        "AI Setup · 仅本次试用\n"
+        "请按末尾题目的要求交付，只参考下方适用的偏好。只用本条材料，不联网，不调用工具，不保存设置。\n\n"
+        + "\n".join(f"{n} {title}　{text}" for n, title, text in rules)
+        + "\n\n节选自 yaowenhu-pm · https://github.com/yaowenhu-pm/ai-setup "
+          "· CC BY-NC 4.0 https://creativecommons.org/licenses/by-nc/4.0/ · 仅限非商业使用。\n\n本次问题\n"
+    )
+    # WorkBuddy can collapse pastes longer than 3000 characters.
+    if any(len((compact + q).encode("utf-16-le")) // 2 > 3000 for q in questions):
+        raise ValueError("Compact trial exceeds 3000 characters")
     labels = []
     for number, title, text in rules:
         labels.append(
@@ -37,8 +47,10 @@ def build_reader(root: Path, out: Path) -> None:
             f'<span><b>{number}　{escape(title)}</b><span>{escape(text)}</span></span></label>'
         )
     template = Path(__file__).with_name("reader.html").read_text(encoding="utf-8")
-    parts = {"VERSION": VERSION, "GUIDE": escape(guide, quote=False), "RULES": "\n".join(labels),
+    parts = {"COMPACT": escape(compact, quote=False), "VERSION": VERSION,
+             "GUIDE": escape(guide, quote=False), "RULES": "\n".join(labels),
              "QIANWEN": escape(prompts[0], quote=False), "EXAMPLES": examples}
-    page = re.sub(r"@(VERSION|GUIDE|RULES|QIANWEN|EXAMPLES)@", lambda m: parts[m[1]], template)
+    page = re.sub(r"@(COMPACT|VERSION|GUIDE|RULES|QIANWEN|EXAMPLES)@", lambda m: parts[m[1]], template)
     out.mkdir(parents=True, exist_ok=True)
     (out / "AI-Setup.html").write_bytes(page.encode("utf-8"))
+    return compact + questions[0]

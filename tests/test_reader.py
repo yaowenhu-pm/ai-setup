@@ -76,6 +76,36 @@ class Reader(unittest.TestCase):
         self.assertNotIn("保留原文中的 16 条编号", page)
         self.assertIn("entry = el('goPrompt').value", page)
 
+    def test_trial_uses_short_rules_and_one_unchanged_question(self):
+        page = self.build()
+        compact = unescape(re.search(r'<textarea [^>]*id="compact"[^>]*>(.*?)</textarea>', page, re.S)[1])
+        self.assertNotIn("安装到", compact)
+        self.assertIn("不保存设置", compact)
+        for n, title, body in re.findall(r"^(\d{2})\. \*\*(.+?)\*\* (.+)$",
+                                        self.rules.read_text(encoding="utf-8"), re.M):
+            self.assertEqual(compact.count(f"{n} {title}　{body}"), 1)
+        questions = re.findall(r"^> (.+)$", self.platforms.read_text(encoding="utf-8"), re.M)
+        self.assertEqual(len(questions), 4)
+        for question in questions:
+            self.assertNotIn(question, compact)
+            self.assertLessEqual(len((compact + question).encode("utf-16-le")), 6000)
+        first = reader.build_reader(self.root, self.out)
+        self.assertEqual(first, compact + questions[0])
+
+    def test_overlong_trial_stops_build(self):
+        content = self.platforms.read_text(encoding="utf-8").replace("> 我做", "> " + "例" * 3001, 1)
+        self.platforms.write_text(content, encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "3000"):
+            self.build()
+
+    def test_prompt_does_not_expand_permissions(self):
+        page = self.build()
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        prompt = next(line for line in readme.splitlines() if line.startswith("请只在当前项目安装"))
+        self.assertIn(prompt.split("https://")[0], page)
+        self.assertIn("停止安装", prompt)
+        self.assertIn("不改全局配置", prompt)
+
     def test_go_prompt_escaping_and_empty_source(self):
         self.qianwen.write_text("```text\n</textarea><script></script>@GUIDE@\n```", encoding="utf-8")
         page = self.build()
@@ -86,7 +116,7 @@ class Reader(unittest.TestCase):
             self.build()
 
     def test_complete_task_before_recommending_a_rule(self):
-        prompt = "请先完成我给出的具体任务，再附一条最适用的规则及其编号和原文。没读到指南请直说，先不改设置。"
+        prompt = "请按指南完成我的任务。只要结果时按指定格式结束，需要建议时再附一条相关规则及其编号和原文。没读到指南请直说，先不改设置。"
         for text in (self.build(), (ROOT / "README.md").read_text(encoding="utf-8"),
                      (ROOT / "docs/platforms.md").read_text(encoding="utf-8")):
             self.assertIn(prompt, text)
@@ -107,7 +137,7 @@ class Reader(unittest.TestCase):
     def test_distinct_workbuddy_links_and_version(self):
         page = self.build()
         release, = set(re.findall(r"v[0-9]+\.[0-9]+\.[0-9]+", page.split('<main>')[0]))
-        for key, file in (("download", "ai-setup-workbuddy.zip"), ("projectZip", "AI-Setup-WorkBuddy-Project.zip")):
+        for key, file in (("download", "ai-setup-workbuddy.zip"), ("codexZip", "ai-setup.zip"), ("projectZip", "AI-Setup-WorkBuddy-Project.zip")):
             link, = re.findall(f'<a [^>]*id="{key}" href="([^"]+)"', page)
             self.assertEqual(link, f"https://github.com/yaowenhu-pm/ai-setup/releases/download/{release}/{file}")
 

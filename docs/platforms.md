@@ -1,43 +1,43 @@
 # 按平台开始
 
-[在线试用](https://yaowenhu.cn/ai-setup/) · [对话版原文](https://yaowenhu.cn/ai-setup/start.txt) · [下载全部版本](https://github.com/yaowenhu-pm/ai-setup/releases/tag/v1.3.0) · [实际验证范围](../tests/conversations.md)
+[在线试用](https://yaowenhu.cn/ai-setup/) · [对话版原文](https://yaowenhu.cn/ai-setup/start.txt) · [下载全部版本](https://github.com/yaowenhu-pm/ai-setup/releases/tag/v1.4.0) · [实际验证范围](../tests/conversations.md)
 
-**只想试一次。** 选助手，展开“没有现成例子？复制一道试题”。ChatGPT 和千问普通对话默认带指南链接。无法访问网页时，勾选“改用完整文字和试题”，一次复制指南和题目。试用页链接可分享指定的助手类型，不带选择的偏好和范围。
+**第一次用。** 选好助手，展开“先试一道题”。除千问 Go! 外，默认附上“16 条偏好和试题”，可直接发到空白对话。想看全部做法，选“完整指南和试题”。要验证链接或已安装的技能，选“按当前入口试用”，先按页面说明准备好对应入口。分享页链接只记录助手类型。
+
+**不用复制长文。** 在前两种文字版中点“下载试题 TXT”，把文件附给助手，再说“请做文件末尾的题，按原题格式回答，先不改设置。”也可以直接[打开第一题](https://yaowenhu.cn/ai-setup/try.txt)或[下载 AI-Setup-Trial.txt](https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.4.0/AI-Setup-Trial.txt)。附件只供当次试用，不能证明技能已安装。
 
 ## WorkBuddy
 
 [办公入口](https://yaowenhu.cn/ai-setup/#workbuddy) · [本地项目入口](https://yaowenhu.cn/ai-setup/#project)
 
-[腾讯技能说明](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)将对话安装限定在市场技能。不要把任意 GitHub 链接当作安装指令。本项目提供两个可下载的自有包。
+**只问一次。** 电脑端新建任务，点“+ → [仅问答（Ask）](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Task-Bar#仅问答-ask-模式)”，粘贴“16 条偏好和试题”。不必连接 GitHub。粘贴完整指南时，[超过 3000 字符的文字](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Task-Bar#超长粘贴自动收起)可能收起，点击展开核对后再发送。
 
-**先按场景选包。** 两种 ZIP 含有完全相同的技能正文和许可，目录结构不同。请只选一个入口。同名技能可能影响加载来源，先查已有项。
+**在手机上试。** 在 [WorkBuddy App](https://www.workbuddy.cn/docs/workbuddyapp/features/Attachments-and-Skills) 点“+ → 手机文件”，附上试题 TXT，再说“请做文件末尾的题，按原题格式回答，先不改设置。”如果[已连接同一账号的电脑](https://www.workbuddy.cn/docs/workbuddyapp/features/Multidevice)，还可点“+ → 使用技能”，选电脑上已启用的技能。任务由电脑执行，手机独立安装和跨端同步需另行验证。
 
-| 想做什么 | 下载 | 怎样使用 |
+**需要反复用。** [腾讯技能说明](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)将对话安装限定在市场技能。AI Setup 提供两个包，按场景选一个即可。已有同名技能先比较差异，保留自己的改动。
+
+| 使用场景 | 下载 | 怎样使用 |
 | --- | --- | --- |
-| 在办公任务里使用 | [技能上传包](https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.3.0/ai-setup-workbuddy.zip) | 直接上传 ZIP。后续在新任务中选择，按需停用。 |
-| 在本地代码开发的空项目里试用 | [独立项目包](https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.3.0/AI-Setup-WorkBuddy-Project.zip) | 完整解压，选择含 README 和隐藏目录的文件夹，按[项目说明](workbuddy-project.md)试两次。请勿把本包上传到技能库。 |
+| 日常办公 | [技能上传包](https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.4.0/ai-setup-workbuddy.zip) | 在“技能 → 添加技能 → 上传技能”导入 ZIP，在“已安装”确认 `ai-setup` 已启用。 |
+| 本地代码开发 | [独立项目包](https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.4.0/AI-Setup-WorkBuddy-Project.zip) | 完整解压到空目录，选择含 README 和隐藏目录的文件夹，按[项目说明](workbuddy-project.md)试两次。请勿把本包上传到技能库。 |
 
-[腾讯项目文档](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Project)说明，本地代码项目的技能入口是 `.codebuddy/skills/技能名/SKILL.md`。网页版和客户端的个人技能库各自独立。客户端里的个人技能能用，不代表网页版个人库也已安装。项目云端共享另有适用范围。
+**先确认运行位置。** 测本地技能时选“这台电脑”。在[云电脑](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Cloud-Computer#技能)中使用本地技能会上传文件。[本地代码项目](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Project#项目级代码开发配置)从 `.codebuddy/skills/技能名/SKILL.md` 读取技能，同名时项目级优先。网页版和客户端的个人技能库各自独立。
 
-**使用办公上传包。** 先下载 [WorkBuddy 技能包](https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.3.0/ai-setup-workbuddy.zip)。不需要把整个 GitHub 仓库打包。这个版本只带完整的文字说明与许可，不依赖 Python、Codex 文件或额外的浏览器权限。
+**检查能否复用。** 在两个[新任务](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Task-Bar#选择技能)里分别选择 `ai-setup`，只发[下方原题](#两次试用)，每次一题。核对技能来源、加载记录和答案。停用只影响后续任务，已保存的偏好和定时任务单独处理。
 
-1. 按[腾讯技能指南](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)，打开“技能 → 添加技能 → 上传技能”，选择下载的 ZIP。若已有同名技能，先比较版本，保留自己修改过的内容。
-2. 在已安装的技能中查看 AI Setup 或 `ai-setup`，确认已启用。按[任务栏说明](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Task-Bar)新建任务，选中这项技能，再发下方试题。只把 ZIP 当作聊天附件不能验证安装。
-3. 结束后另开一个任务，再选同一项技能。不要附原始文件，直接做第二道题。如果仍需重新上传，记录为当次可用。停用时只停用这项技能，之前单独配置的任务、偏好仍需单独处理。
+**已连接 GitHub。** 可请助手只读公开仓库 `yaowenhu-pm/ai-setup` 标签 `v1.4.0` 下的 `START.md`，给一个问题，再核对引用条目。读到文件只证明该次读取成功。
 
-**已经连接 GitHub。** 如果只想试一次，请助手只读公开仓库 `yaowenhu-pm/ai-setup` 中标签 `v1.3.0` 下的 `START.md`，再给一个问题。要求引用实际条目核对版本。无法读取时按上方上传，或粘贴[对话版](../START.md)。连接器可用、读取文件和安装技能是三项不同的结果。
-
-[腾讯常见问题](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/FAQ)介绍了按单个技能目录打包迁移的方法。已检查两个包的文件结构、许可和文字一致性。此前使用 Codex 跑过文字包的两道示例题。WorkBuddy 客户端的实际导入、调用和复用尚待验证。
+**验证范围。** 已按[腾讯常见问题](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/FAQ)核对包结构，两包的技能正文和许可逐字一致。此前使用 Codex 跑过文字包的两道示例题。上述 WorkBuddy 用法依据官方说明，电脑端问答、手机附件、实际导入、调用和复用尚未实测。
 
 ## 千问普通对话
 
-把这一行和自己的例子一起发过去。优先试 GitHub 网页地址。
+打开[千问普通对话入口](https://yaowenhu.cn/ai-setup/#qianwen)，先试“16 条偏好和试题”。想用自己的问题测试网页读取，把下面这行和问题一起发给助手。
 
 ```text
-请先完成我给出的具体任务，再附一条最适用的规则及其编号和原文。没读到指南请直说，先不改设置。https://github.com/yaowenhu-pm/ai-setup/blob/v1.3.0/START.md
+请按指南完成我的任务。只要结果时按指定格式结束，需要建议时再附一条相关规则及其编号和原文。没读到指南请直说，先不改设置。https://github.com/yaowenhu-pm/ai-setup/blob/v1.4.0/START.md
 ```
 
-网页打不开，或已解析却因额度提示没有给出答案时，另开普通对话。打开[离线选择页](https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.3.0/AI-Setup.html)，复制完整对话版，或粘贴[纯文本](https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.3.0/AI-Setup-ChatGPT.txt)。把正文和任务一起发出，注明“只依据本条文字回答，不联网，不调用工具”。[本次复测](../tests/field-checks.md#网页原题复测)中，直接发链接未拿到清单，粘贴正文后答对了同一道题。对话版无需安装，能答对不代表已经记住规则。
+网页打不开或额度不足时，另开普通对话。在[离线选择页](https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.4.0/AI-Setup.html)选“完整指南和试题”，或把[对话版纯文本](https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.4.0/AI-Setup-ChatGPT.txt)和自己的任务一起发出，注明“只依据本条文字回答，不联网，不调用工具”。[此前复测](../tests/field-checks.md#网页原题复测)中，直接发链接未拿到清单，粘贴正文后答对了同一道题。对话版无需安装，能答对不代表已经记住规则。
 
 ## 千问 Go! 工作
 
@@ -48,16 +48,18 @@
 **经常改表、改稿。** 在[千问 Go!](https://www.qianwen.com/chat/workbench)里使用独立的个人技能“AI 返工检查”。它只处理当前给出的文字，按实际需要选用 01 独立判断、04 保留需求、07 减少重复。创建说明限制了联网、工具调用、修改设置和跨端同步。
 
 1. 打开“技能 → 已安装 → 自定义”。已有这项技能就从第 3 步开始。
-2. 选择“技能 → 新建 → 通过对话创建”。粘贴[三条规则版创建说明](qianwen.md)，或在[离线选择页](https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.3.0/AI-Setup.html)选择“千问 → Go! 工作模式”，点“复制技能创建说明”。仅为本人创建，确认内容和启用状态。
+2. 选择“技能 → 新建 → 通过对话创建”。粘贴[三条规则版创建说明](qianwen.md)，或在[离线选择页](https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.4.0/AI-Setup.html)选择“千问 → Go! 工作模式”，点“复制技能创建说明”。仅为本人创建，确认内容和启用状态。
 3. 在“新任务 → 技能”中选择“AI 返工检查”。把原始材料和新要求放进同一条消息。换一个新任务再选一次。想停用时只关闭这一项即可。
 
 **实测结果**　六个新任务都显示已加载 `ai-rework-check`。除了能按要求补列或只发网址，遇到用户坚持降价却没有新证据时，它保留了原结论。第三家独立客户的需求得到核实时，它依据预先约定的门槛改为建议访谈。整理周报时，它能保留过期、失败和新增的核查项。未验证跨账号可见性、自动触发或跨设备同步。[查看输入和结果](../tests/field-checks.md)
 
 ## Codex 和 ChatGPT
 
-**Codex**　把 [Skill 目录](https://github.com/yaowenhu-pm/ai-setup/tree/v1.3.0/skills/ai-setup)交给助手，说明“只装到当前项目，保留现有设置”。新会话输入 `$ai-setup` 并提供案例。如果界面支持，直接从技能列表选中。仅键入名字或答对一次无法证明加载。[查看对照](../tests/paired-trials.md)。只在获得明确同意后，按[项目指令说明](../skills/ai-setup/references/sync.md)写入和撤销。
+**Codex**　在[Codex 入口](https://yaowenhu.cn/ai-setup/#codex)复制安装指令，要求只在当前项目安装 [Skill](https://github.com/yaowenhu-pm/ai-setup/tree/v1.4.0/skills/ai-setup)，保留原设置。新会话输入 `$ai-setup` 并提供案例。如果界面支持，直接从技能列表选中。仅键入名字或答对一次无法证明加载。[查看对照](../tests/paired-trials.md)。只在获得明确同意后，按[项目指令说明](../skills/ai-setup/references/sync.md)写入和撤销。
 
-**ChatGPT**　将[固定版本原文](https://raw.githubusercontent.com/yaowenhu-pm/ai-setup/v1.3.0/START.md)与问题一起发出。打不开就提供对话版文本。临时聊天可以试效果。需要长期使用，再选择合适的项目指令或个人设置。
+**Codex 无法写入。** 如果当前环境限制写入 `.agents`，先用文字版。需要安装时，在有权限的目标项目中将 [Codex 项目技能包](https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.4.0/ai-setup.zip)解压到 `.agents/skills/`，核对 `.agents/skills/ai-setup/SKILL.md`。已有同名目录先比对，不覆盖。不要为绕过限制改装到全局目录。
+
+**ChatGPT**　将[固定版本原文](https://raw.githubusercontent.com/yaowenhu-pm/ai-setup/v1.4.0/START.md)与问题一起发出。打不开就提供对话版文本。临时聊天可以试效果。需要长期使用，再选择合适的项目指令或个人设置。
 
 ## 两次试用
 
