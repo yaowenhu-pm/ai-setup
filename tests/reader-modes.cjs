@@ -19,11 +19,14 @@ el('goPrompt').value = '01 04 07';
 el('example').value = 'Question';
 el('projectZip').href = 'project.zip';
 el('download').href = 'download.zip';
-vm.runInNewContext(html.split('<script>')[1].split('</script>')[0], {
+const clipboard = {};
+const context = vm.createContext({
+  navigator: { clipboard }, setTimeout() {}, clearTimeout() {},
   location: tag, document: doc,
   window: { addEventListener(k, fn) { listeners[k] = fn; } },
   history: { replaceState(_s, _t, url) { share = url; } },
 });
+vm.runInContext(html.split('<script>')[1].split('</script>')[0], context);
 function visit(hash) { tag.hash = hash; listeners.hashchange(); }
 
 // A user previously selected 02 and personal scope, then switched to Go!.
@@ -62,3 +65,26 @@ for (const key of ['chatgpt', 'codex', 'workbuddy', 'project', 'qianwen', 'go'])
   else if (key === 'chatgpt') assert.match(el('question').value, /raw\.githubusercontent\.com/);
 }
 console.log('Verified platform links, skill scope, trial and text fallback.');
+
+// New tab: a resolved write once left the previous text in the paste target.
+// Acknowledge only what was attempted. Never inspect the user's clipboard.
+async function testCopy() {
+  assert.doesNotMatch(html, /clipboard\s*\.\s*read|复制成功/);
+  let written;
+  clipboard.writeText = async v => { written = v; };
+  visit('#chatgpt');
+  await context.copy('entry');
+  assert.equal(written, el('entry').value);
+  assert(el('notice').textContent.includes(written.slice(0, 12)));
+  assert(el('notice').textContent.includes(String(Array.from(written).length)));
+  clipboard.writeText = async () => { throw new Error('denied'); };
+  let selected;
+  Object.assign(el('full'), { focus() {}, select() {}, setSelectionRange(a, b) { selected = [a, b]; } });
+  doc.execCommand = () => false;
+  await context.copy('full');
+  assert.deepEqual(selected, [0, el('full').value.length]);
+  assert.equal(el('source').open, true);
+  assert.match(el('notice').textContent, /原文已选中/);
+  console.log('Verified copy cross-check and manual fallback.');
+}
+testCopy().catch(e => { console.error(e); process.exitCode = 1; });

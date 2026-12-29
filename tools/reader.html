@@ -242,22 +242,34 @@ el('clear').onclick = () => {
   el('issue').value = '';
   recommend();
 };
-let timer;
+let timer, lastCopy = 0;
 async function copy(id) {
   const field = el(id);
-  if (!field.value) return;
-  let ok = false;
-  try { await navigator.clipboard.writeText(field.value); ok = true; } catch {}
-  if (!ok) {
+  const value = field.value;
+  if (!value) return;
+  const attempt = ++lastCopy;
+  function selectSource() {
     if (id === 'full') el('source').open = true;
-    field.focus();
+    field.focus({preventScroll: true});
     field.select();
-    field.setSelectionRange(0, field.value.length);
+    field.setSelectionRange(0, value.length);
+  }
+  let ok = false;
+  try { await navigator.clipboard.writeText(value); ok = true; } catch {}
+  if (attempt !== lastCopy || value !== field.value) return;
+  if (!ok) {
+    selectSource();
+    field.scrollIntoView({block: 'nearest'});
     try { ok = document.execCommand('copy'); } catch {}
   }
-  el('notice').textContent = ok ? '复制成功，粘贴到助手中即可。' : '原文已选中，请长按复制或使用系统复制快捷键。';
+  // A successful write does not verify what the destination will paste.
+  // Do not request clipboard read access. Give the reader a visible cross-check.
+  const start = Array.from(value.trimStart()).slice(0, 12).join('').replace(/\s+/g, ' ');
+  el('notice').textContent = ok
+    ? '粘贴后请核对开头“' + start + '…”和全文（' + Array.from(value).length + ' 字符）。不符请手动复制。'
+    : '原文已选中，请长按复制或使用系统复制快捷键。';
   clearTimeout(timer);
-  timer = setTimeout(() => el('notice').textContent = '', 4200);
+  timer = setTimeout(() => el('notice').textContent = '', 6500);
 }
 document.querySelectorAll('[data-copy]').forEach(button => button.onclick = () => copy(button.dataset.copy));
 function pickFromLink() {
