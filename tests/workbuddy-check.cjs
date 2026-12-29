@@ -9,11 +9,7 @@ const docs = name => fs.readFileSync(path.join(__dirname, '..', 'docs', name), '
 const html = docs('workbuddy-check.html');
 const script = html.split('<script>')[1].split('</script>')[0];
 const input = () => ({value:'', textContent:'', setAttribute(){}});
-const fields = Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m => [m[1],input()]));
-const cards = [], radios = [input(),input()], hooks = {};
-const el = key => fields[key];
-let route = 'office', copied = '';
-el('trial').content = {cloneNode() {
+function trialTemplate() {
   const nodes = Object.fromEntries(['span','h2 b','button','blockquote','.criterion','.how','.answer','.source']
     .map(s => [s,input()]));
   const section = {
@@ -21,28 +17,71 @@ el('trial').content = {cloneNode() {
     querySelectorAll(s){ assert.equal(s,'select'); return [nodes['.answer'],nodes['.source']]; }
   };
   return {querySelector(s){ assert.equal(s,'section'); return section; },nodes};
-}};
-el('trials').append = part => cards.push(part.nodes);
-const api = vm.createContext({
-  document:{
-    getElementById:el,
-    querySelector(s) {assert.equal(s,'input[name=route]:checked');return {value:route};},
-    querySelectorAll(s) {return s==='details'?[]:radios;}
-  },
-  window:{crypto:webcrypto,addEventListener(name,handler){hooks[name]=handler;},
-    getSelection(){return {removeAllRanges(){},selectAllChildren(){}};}},
-  navigator:{clipboard:{async writeText(s){copied=s;}}},
-  setTimeout(){}, clearTimeout(){}
-});
-vm.runInContext(script,api);
+}
+function openPage(hash='') {
+  const fields = Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m => [m[1],input()]));
+  const cards = [], hooks = {}, location = {hash}, writes = [], clipboard = {};
+  const radios = [...html.matchAll(/name="route" value="(\w+)"( checked)?/g)]
+    .map(([,value,checked])=>({value,checked:!!checked}));
+  const el = key => fields[key];
+  el('trial').content = {cloneNode:trialTemplate};
+  el('trials').append = part => cards.push(part.nodes);
+  const api = vm.createContext({
+    location, history:{replaceState(state,title,fragment){
+      assert.equal(state,null);
+      assert.match(fragment,/^#(office|project)$/);
+      writes.push(fragment);
+      location.hash=fragment;
+    }},
+    document:{
+      getElementById:el,
+      querySelectorAll(s) {
+        if (s==='details') return [];
+        assert.equal(s,'input[name=route]');
+        return radios;
+      }
+    },
+    window:{crypto:webcrypto,addEventListener(name,handler){hooks[name]=handler;},
+      getSelection(){return {removeAllRanges(){},selectAllChildren(){}};}},
+    navigator:{clipboard:{async writeText(s){clipboard.text=s;}}},
+    setTimeout(){}, clearTimeout(){}
+  });
+  vm.runInContext(script,api);
+  const visit = fragment => {location.hash=fragment; hooks.hashchange();};
+  const choose = value => {
+    for (const r of radios) r.checked=r.value===value;
+    radios.find(r=>r.checked).onchange();
+  };
+  function checkRoute(key) {
+    assert.deepEqual(radios.filter(r=>r.checked).map(r=>r.value),[key]);
+    assert.equal(el('officePanel').hidden,key!=='office');
+    assert.equal(el('projectPanel').hidden,key!=='project');
+    assert.equal(cards[1]['.how'].textContent.includes('/ai-try-2'),key==='project');
+  }
+  return {el,cards,hooks,api,visit,choose,checkRoute,clipboard,writes,location};
+}
 
 async function verify() {
+  assert.doesNotMatch(html,/id="(?:project|office)"|v1\.6\.0/);
+  for (const file of ['ai-setup-workbuddy.zip','AI-Setup-WorkBuddy-Project.zip']) {
+    assert.ok(html.includes('/releases/download/v1.7.0/'+file+'"'));
+  }
+  for (const hash of ['', '#office', '#project', '#project?source=project&answer=pass']) {
+    const page=openPage(hash);
+    const route=hash==='#project'?'project':'office';
+    page.checkRoute(route);
+    page.hooks.pageshow({persisted:false});
+    page.checkRoute(route);
+    assert.match(page.el('record').textContent,/v1\.7\.0 .*回答全部符合 0\/2，调用来源符合 0\/2/s);
+    assert.equal(page.writes.length,0);
+  }
+  const {el,cards,hooks,api,visit,choose,checkRoute,clipboard,writes,location}=openPage();
   assert.equal(cards.length,2);
   const prompts = [...docs('workbuddy-project.md').matchAll(/^> (.+)$/gm)].map(m=>m[1]);
   assert.equal(prompts.length,2);
   for (const [i, card] of cards.entries()) {
     await card.button.onclick();
-    assert.equal(copied,prompts[i]);
+    assert.equal(clipboard.text,prompts[i]);
     card['.answer'].value='pass';
     card['.answer'].onchange();
   }
@@ -55,13 +94,42 @@ async function verify() {
   el('separate').checked = true;
   el('separate').onchange();
   assert.match(result(),/均调用了/);
+  const completed=result();
+  visit('#office');
+  visit('');
+  assert.equal(result(),completed);
+  assert.equal(el('separate').checked,true);
   cards[1]['.source'].value='project';
   cards[1]['.answer'].value='partial';
   cards[1]['.answer'].onchange();
   assert.match(result(),/回答全部符合 1\/2，调用来源符合 1\/2。存在其他来源/);
   await el('copyReport').onclick();
-  assert.equal(copied,result());
-  assert.ok(!copied.includes('a.example'));
+  assert.equal(clipboard.text,result());
+  assert.ok(!clipboard.text.includes('a.example'));
+  el('archive').value='private-sample.zip';
+  el('digest').textContent='正在核对';
+  choose('project');
+  checkRoute('project');
+  assert.deepEqual(writes,['#project']);
+  assert.equal(el('archive').value+el('digest').textContent,'');
+  assert.equal(el('separate').checked,false);
+  assert.match(result(),/回答全部符合 0\/2，调用来源符合 0\/2/);
+  cards[0]['.answer'].value='pass';
+  cards[0]['.answer'].onchange();
+  visit('#project');
+  visit('#office&source=office&answer=pass');
+  checkRoute('project');
+  assert.match(result(),/回答全部符合 1\/2，调用来源符合 0\/2/);
+  assert.doesNotMatch(result(),/均调用了/);
+  visit('');
+  checkRoute('office');
+  assert.match(result(),/回答全部符合 0\/2，调用来源符合 0\/2/);
+  visit('#project');
+  checkRoute('project');
+  choose('office');
+  checkRoute('office');
+  assert.deepEqual(writes,['#project','#office']);
+  assert.equal(location.hash,'#office');
   // Check all combinations. Correct answers alone must never imply a matching source.
   for (const r of ['office','project']) {
     for (const a of ['','office','project','other']) for (const b of ['','office','project','other']) {
@@ -78,14 +146,13 @@ async function verify() {
   assert.match(api.identify(tokens[1],'project'),/一致/);
   assert.match(api.identify(tokens[0],'office'),/一致/);
   const change = file => {el('archive').files=[file];return el('archive').onchange();};
-  // Optionally exercise the exact v1.6.0 release archives, independent of build host.
+  // The same release archives are reused for v1.7.0.
   if (require.main === module && process.argv[2]) {
     const readFile = name => fs.readFileSync(path.join(process.argv[2],name));
     const office = readFile('ai-setup-workbuddy.zip');
     const project = readFile('AI-Setup-WorkBuddy-Project.zip');
     for (const [r, matching, wrong] of [['office',office,project],['project',project,office]]) {
-      route=r;
-      radios[0].onchange();
+      choose(r);
       await change(new Blob([matching]));
       assert.match(result(), /逐字节一致/);
       await change(new Blob([wrong]));
@@ -95,29 +162,27 @@ async function verify() {
       await change(new Blob([damaged]));
       assert.match(result(), /不匹配/);
     }
-    route='office';
-    radios[0].onchange();
-    console.log('Verified correct, swapped and modified v1.6.0 ZIPs for both routes.');
+    choose('office');
+    console.log('Verified correct, swapped and modified v1.7.0 ZIPs for both routes.');
   }
   await change(new Blob(['wrong']));
   assert.match(el('digest').textContent,/不匹配/);
   await change({size:1024*1024+1});
   assert.match(el('digest').textContent,/超过/);
   const delayed = change(new Blob(['old data']));
-  route='project';radios[1].onchange();
+  visit('#project');
   await delayed;
   assert.equal(el('digest').textContent,'');
   assert.equal(el('separate').checked,false);
   assert.match(result(),/回答全部符合 0\/2，调用来源符合 0\/2/);
-  assert.ok(el('office').hidden && !el('project').hidden);
-  assert.match(cards[1]['.how'].textContent,/ai-try-2/);
+  checkRoute('project');
   cards[1]['.answer'].value='fail';
   cards[1]['.answer'].onchange();
   hooks.pagehide();
   assert.doesNotMatch(result(),/未符合/);
   assert.equal(el('archive').value,'');
   assert.doesNotMatch(html,/localStorage|sessionStorage|indexedDB|readText\(|\bfetch\(|XMLHttpRequest|sendBeacon|<script[^>]+src=/);
-  console.log('Verified WorkBuddy question copies, 64 source combinations, ZIP mismatch, reset and stale reads.');
+  console.log('Verified WorkBuddy routes, question copies, 64 source combinations, ZIP mismatch, reset and stale reads.');
 }
 module.exports = verify;
 if (require.main === module) verify().catch(e=>{console.error(e);process.exitCode=1;});

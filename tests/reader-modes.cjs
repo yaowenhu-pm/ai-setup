@@ -74,10 +74,11 @@ assert.equal(el('question').value, read('AI-Setup-Trial.txt'));
 vm.runInContext(html.split('<script>')[1].split('</script>')[0], context);
 function visit(key) { tag.hash = '#' + key; listeners.hashchange(); }
 function choose(id, value) { el(id).value = value; el(id).onchange(); }
-function jumpToPrefs(hash) {
+function jumpToPrefs() {
   el('prefs').scrolled = false;
   prefsLink.onclick({ preventDefault() {} });
-  assert.equal(tag.hash, hash);
+  assert.equal(tag.hash, '#prefs');
+  assert.equal(el('compose').value, 'prefs');
   assert(el('prefs').scrolled);
   assert(!el('prefs').hidden);
 }
@@ -121,8 +122,13 @@ async function testModes() {
     assert.equal(el('projectZip').hidden, key !== 'project');
     assert.equal(el('download').hidden, key !== 'workbuddy');
     assert.equal(el('codexZip').hidden, key !== 'codex');
+    assert.equal(el('workCheck').hidden, !['workbuddy', 'project'].includes(key));
+    if (!el('workCheck').hidden) {
+      assert.equal(el('workCheck').href, 'https://yaowenhu.cn/ai-setup/workbuddy/#' +
+        (key === 'project' ? 'project' : 'office'));
+    }
     if (key === 'go') break;
-    jumpToPrefs('#' + key);
+    jumpToPrefs();
     const work = ['workbuddy', 'project'].includes(key);
     if (work) assert.equal(el('entry').value, el(key === 'project' ? 'projectZip' : 'download').href);
     if (key === 'codex') assert.match(el('entry').value, /项目目录不可写.*不改全局配置/);
@@ -131,7 +137,13 @@ async function testModes() {
       choose('format', 'link');
       for (let i = 0; i < 4; i++) {
         el('example').selectedIndex = i;
+        el('answer').open = true;
         el('example').onchange();
+        assert(!el('answer').open);
+        assert.equal(el('originalText').textContent, el('example').value);
+        const standard = el('criteria').textContent;
+        assert.match(standard, [/两行.*三列.*官网/, /只有一行 https:\/\/a.example/, /独立客户.*应启动访谈/, /五家.*丙、丁.*今天.*甲.*乙.*己/][i]);
+        assert(!el('question').value.includes(standard));
         const file = i === 0 ? 'try.txt' : 'try-' + (i + 1) + '.txt';
         const ask = '请做网页末尾的题，按原题格式回答，先不改设置。https://yaowenhu.cn/ai-setup/' + file;
         assert.equal(el('question').value, ask);
@@ -148,7 +160,13 @@ async function testModes() {
       choose('format', format);
       for (let i = 0; i < 4; i++) {
         el('example').selectedIndex = i;
+        el('answer').open = true;
         el('example').onchange();
+        assert(!el('answer').open);
+        assert.equal(el('originalText').textContent, el('example').value);
+        const standard = el('criteria').textContent;
+        assert.match(standard, [/两行.*三列.*官网/, /只有一行 https:\/\/a.example/, /独立客户.*应启动访谈/, /五家.*丙、丁.*今天.*甲.*乙.*己/][i]);
+        assert(!el('question').value.includes(standard));
         const question = el('example').value, text = el('question').value;
         assert(question && text.endsWith(question));
         seen.add(question);
@@ -205,12 +223,12 @@ function testGo() {
   assert.deepEqual([...el('entry').value.matchAll(/^(\d\d) /gm)].map(m => m[1]), ['01', '04', '07']);
   assert.equal(el('question').value, el('example').value);
   el('switchChat').onclick();
-  assert.equal(tag.hash, '#qianwen');
+  assert.equal(tag.hash, '#prefs');
   assert.equal(el('mode').selectedIndex, 0);
   assert(!el('prefs').hidden && !el('result').hidden && el('goHelp').hidden);
   assert(el('question').value.includes(el('full').value));
   visit('go');
-  jumpToPrefs('#qianwen');
+  jumpToPrefs();
   console.log('Verified Go! isolation and return to ordinary conversation.');
 }
 
@@ -229,6 +247,7 @@ async function testCopy() {
   await el('copyQuestion').onclick();
   assert.equal(written, el('question').value);
   assert(el('notice').textContent.includes(el('example').value.slice(0, 12)));
+  choose('scope', '个人长期偏好');
   for (const id of ['04', '07']) {
     choose('issue', id);
     assert.equal(el('notice').textContent, '');
@@ -379,6 +398,88 @@ async function testRealTask() {
   console.log('Verified private draft composition, five routes, both rule-only scopes, Go! isolation, TXT and page exit.');
 }
 
+async function testComposition() {
+  visit('chatgpt');
+  el('clear').onclick();
+  choose('issue', '04');
+  function tick(box, checked) {
+    box.checked = checked;
+    el('pick').onchange({ target: box });
+  }
+  tick(boxes[3], false);
+  tick(boxes[0], true);
+  assert.equal(el('issue').value, '');
+  assert(el('suggest').hidden && el('more').open);
+  assert.equal(el('chosen').textContent, '已选 01');
+  assert.match(el('preview').value, /\n01 /);
+  assert.doesNotMatch(el('preview').value, /\n04 /);
+  choose('issue', '06');
+  el('myTask').onclick();
+  assert.equal(tag.hash, '#task');
+  assert.match(el('taskHelp').textContent, /06.*来源.*联网.*只发偏好/);
+  tick(boxes[5], false);
+  assert.equal(el('chosen').textContent, '已选 01');
+  const raw = '  测试 Z-912 𠮷\n</textarea><b>纯文字</b>\t \n';
+  const type = v => { el('taskInput').value = v; el('taskInput').oninput(); };
+  let copied;
+  clipboard.writeText = async text => { copied = text; };
+  const rules = el('preview').value;
+  type(raw);
+  const combined = el('preview').value;
+  assert(combined.endsWith('\n本次问题\n' + raw));
+  jumpToPrefs();
+  assert(el('taskEditor').hidden && !el('draftNote').hidden);
+  assert.equal(el('taskInput').value, raw);
+  await el('send').onclick();
+  assert.equal(copied, rules);
+  await checkFile('savePrefs', 'AI-Setup-Chat-01.txt', rules);
+  choose('compose','task');
+  assert.equal(el('preview').value,combined);
+  el('directTask').onclick();
+  assert.equal(tag.hash, '#direct');
+  assert(el('prefs').hidden && el('result').scrolled && !el('taskEditor').hidden);
+  assert.equal(el('preview').value, raw);
+  for (const key of ['chatgpt','codex','workbuddy','project','qianwen']) {
+    visit(key);
+    await el('send').onclick();
+    assert.equal(copied, raw);
+    assert.equal(tag.hash, '#' + key);
+    assert.match(el('notice').textContent, /核对原问题/);
+    assert.doesNotMatch(el('notice').textContent, /Z-912|偏好/);
+    await checkFile('savePrefs','AI-Setup-Question.txt',raw);
+    for (const id of ['notice','question','entry','criteria','originalText']) {
+      assert(!(el(id).value + el(id).textContent).includes('Z-912'));
+    }
+  }
+  for (const scope of ['当前项目','个人长期偏好']) {
+    choose('scope',scope);
+    assert(!el('prefs').hidden && el('composeRow').hidden);
+    assert.doesNotMatch(el('preview').value,/Z-912/);
+    choose('scope','本次对话');
+    assert.equal(el('preview').value,raw);
+  }
+  visit('go');
+  assert(el('actions').hidden && el('preview').value === '');
+  visit('prefs');
+  assert.equal(el('preview').value,rules);
+  el('clear').onclick();
+  assert(el('send').disabled);
+  visit('direct');
+  assert.equal(el('preview').value,raw);
+  visit('workbuddy');
+  type('甲'.repeat(3000));
+  assert(el('taskWarning').hidden);
+  type('甲'.repeat(3001));
+  assert.match(el('taskWarning').textContent,/折叠/);
+  type(' \n\t');
+  assert.equal(el('preview').value,'');
+  assert(el('send').disabled && el('savePrefs').disabled && el('selectPreview').disabled);
+  type(raw);
+  listeners.pagehide();
+  assert.equal(el('preview').value + el('taskInput').value, '');
+  console.log('Verified three content choices, manual changes, five raw copies and hidden drafts.');
+}
+
 async function testTally() {
   visit('task');
   choose('issue', '03');
@@ -406,7 +507,7 @@ async function testTally() {
   el('calculate').onclick();
   assert.match(render(), /未完事项编号 001$/);
   assert.equal(el('preview').value, preview);
-  assert.equal(tag.hash, '#task');
+  assert.equal(tag.hash, '#check');
   await checkFile('savePrefs', 'AI-Setup-Task-03.txt', preview);
   assert(!el('notice').textContent.includes('临时分组'));
   fill(rows + '\n001\t山谷\t已完成\t常规');
@@ -434,6 +535,7 @@ async function testTally() {
   testGo();
   await testCopy();
   await testRealTask();
+  await testComposition();
   await testTally();
   await require('./workbuddy-check.cjs')();
 })().catch(e => { console.error(e); process.exitCode = 1; });

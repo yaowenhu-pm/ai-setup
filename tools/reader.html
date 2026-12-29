@@ -28,8 +28,16 @@ main>section:first-of-type{border:1px solid #cbdcd8;padding:22px 24px 16px;backg
 #trial label{cursor:default}
 #trial select{flex:1 1 180px;min-width:0}
 #trialHint{margin:6px 0}
-#pickPrefs,#myTask{min-height:auto;padding:0;border:0;background:none;color:#045f61;font:inherit;text-decoration:underline;text-underline-offset:4px}
-#myTask{font-weight:650}
+#actions{gap:6px;margin:10px 0 12px}
+#actions button{padding:7px 12px;color:#045f61;border-color:#abc5be;font-weight:600}
+#actions button:hover{background:#e1eeea}
+#review{display:flex;gap:0 20px;flex-wrap:wrap}
+#review details[open]{flex-basis:100%}
+#trial #review summary{font-size:15px;padding:4px 0}
+#review p{margin:4px 0 8px;overflow-wrap:anywhere}
+#settings>div{display:flex;gap:8px;align-items:center}
+#settings select{min-width:0}
+@media(max-width:520px){#actions button{font-size:14px;padding:7px 5px}#settings>div{flex-basis:100%}#settings select{flex:1}}
 #taskEditor .row{margin:8px 0}
 #taskEditor label{font-weight:650;margin-right:auto}
 #taskInput{word-break:normal}
@@ -108,7 +116,11 @@ summary{padding:8px 0;font-weight:600}
 <header><strong>AI Setup <small>@VERSION@</small></strong><nav aria-label="使用指南"><a href="https://github.com/yaowenhu-pm/ai-setup/blob/main/docs/guide.md">八个做法</a><a href="https://github.com/yaowenhu-pm/ai-setup/blob/main/tests/field-checks.md">实测记录</a></nav></header>
 <main>
 <h1>用 AI，少返工</h1>
-<p><button type="button" id="myTask">用我的问题</button>，把原稿和要求一起发给助手。也可以先试一道题，或<button type="button" id="pickPrefs">挑一条偏好</button>。</p>
+<div class="row" id="actions" role="group" aria-label="用我的问题">
+<button type="button" id="directTask">只发原问题</button>
+<button type="button" id="myTask">偏好和问题</button>
+<button type="button" id="pickPrefs">只发偏好</button>
+</div>
 <nav id="guideLinks" class="note" aria-label="获取指南"><a href="https://yaowenhu.cn/ai-setup/start.txt">给助手的完整指南</a><a href="https://github.com/yaowenhu-pm/ai-setup/releases/download/@VERSION@/AI-Setup.html">下载离线版</a><a href="https://github.com/yaowenhu-pm/ai-setup/releases/download/@VERSION@/AI-Setup.pdf">十页 PDF</a></nav>
 <noscript>请启用 JavaScript 使用选择和复制功能，或展开下方的完整对话版手动选取。</noscript>
 <section>
@@ -127,6 +139,10 @@ summary{padding:8px 0;font-weight:600}
 <p class="note" id="trialHint"></p>
 <textarea id="question" rows="6" readonly aria-label="试题预览"></textarea>
 <div class="row"><button class="primary" data-copy="question" id="copyQuestion">复制试题</button><button id="useText" hidden>改发文字</button><button id="saveTrial">下载试题 TXT</button><button type="button" id="selectTrial">选中原文</button></div>
+<div id="review">
+<details id="original"><summary>看原题</summary><p id="originalText"></p></details>
+<details id="answer"><summary>答完再核对</summary><p id="criteria"></p></details>
+</div>
 <p class="note" id="attachment">也可以把 TXT 作为附件发给助手，再说“请做文件末尾的题，按原题格式回答，先不改设置。”</p>
 </details>
 <textarea hidden readonly id="compact">@COMPACT@</textarea>
@@ -138,6 +154,7 @@ summary{padding:8px 0;font-weight:600}
 <a class="buttonLink" id="codexZip" href="https://github.com/yaowenhu-pm/ai-setup/releases/download/@VERSION@/ai-setup.zip" hidden>下载 Codex 项目包</a>
 <a class="buttonLink" id="download" href="https://github.com/yaowenhu-pm/ai-setup/releases/download/@VERSION@/ai-setup-workbuddy.zip" hidden>下载技能上传包</a>
 <a class="buttonLink" id="projectZip" href="https://github.com/yaowenhu-pm/ai-setup/releases/download/@VERSION@/AI-Setup-WorkBuddy-Project.zip" hidden>下载独立项目包</a>
+<a id="workCheck" href="https://yaowenhu.cn/ai-setup/workbuddy/#office" hidden>核对办公包与试用记录</a>
 </div>
 <textarea hidden readonly id="goPrompt">@QIANWEN@</textarea>
 <p class="note" id="fallback">链接打不开，可在上方选“完整指南和试题”，或将下方原文和自己的问题一起发给助手。先删去无关私人信息。</p>
@@ -182,19 +199,22 @@ summary{padding:8px 0;font-weight:600}
 <output aria-live="polite" id="tallyResult"></output>
 </details>
 <section id="result">
-<h2><span>03</span>预览要发的话</h2>
-<div class="row"><label for="scope">使用范围</label>
+<h2><span id="stepNumber">03</span>预览要发的话</h2>
+<div class="row" id="settings">
+<div id="composeRow"><label for="compose">发送内容</label>
+<select id="compose"><option value="task">偏好和问题</option><option value="direct">只发原问题</option><option value="prefs">只发偏好</option></select></div>
+<div><label for="scope">使用范围</label>
 <select id="scope">
 <option>本次对话</option><option>当前项目</option><option>个人长期偏好</option>
-</select></div>
+</select></div></div>
 <div id="taskEditor">
-<div class="row"><label for="taskInput">我的问题 <small>可选</small></label><small id="taskLength"></small><button type="button" id="clearTask" disabled>清空问题</button></div>
+<div class="row"><label for="taskInput">我的问题 <small id="optional">可选</small></label><small id="taskLength"></small><button type="button" id="clearTask" disabled>清空问题</button></div>
 <textarea id="taskInput" rows="4" placeholder="贴入脱敏原稿，再写这次要改什么、希望收到什么结果。" autocomplete="off" spellcheck="false" aria-describedby="taskHelp"></textarea>
-<p id="taskHelp" class="note">只处理所给文字。需要联网或操作软件时，请留空，直接复制偏好。问题只在本页组合，离开前请自行保留需要的内容。</p>
+<p id="taskHelp" class="note">请先删去无关私人信息。</p>
 </div>
-<p id="draftNote" class="note" hidden>问题仍在本页。此范围只包含规则，切回“本次对话”可继续编辑。</p>
+<p id="draftNote" class="note" hidden>问题仍在本页，未放入预览。回到“本次对话”，选“偏好和问题”或“只发原问题”可继续编辑。</p>
 <label id="previewLabel" for="preview">将要复制的文字</label>
-<textarea readonly id="preview" rows="6" aria-label="偏好文字预览" autocomplete="off" spellcheck="false"></textarea>
+<textarea readonly id="preview" rows="6" aria-label="待发送文字预览" autocomplete="off" spellcheck="false"></textarea>
 <p class="note" id="taskWarning" role="status" hidden></p>
 <div class="row"><button class="primary" id="send" data-copy="preview">复制选中的偏好</button><button id="savePrefs">下载偏好 TXT</button><button type="button" id="selectPreview">选中预览</button></div>
 <p class="note">复制后由你决定是否发给助手。想长期保存，先看修改建议，再核对实际写入的内容。不要把一次同意扩展到其他设备。</p>
@@ -211,6 +231,12 @@ const firstTrial = '请做网页末尾的题，按原题格式回答，先不改
 const request = '请按指南完成我的任务。只要结果时按指定格式结束，需要建议时再附一条相关规则及其编号和原文。没读到指南请直说，先不改设置。';
 // The offline file can be used without a network. Only the live page starts with a link.
 let trialFormat = location.protocol === 'file:' ? 'short' : 'link';
+const criteria = [
+  '保留甲、乙两行和原来三列的顺序、内容，新增官网列。甲组填 https://a.example，乙组标为待查。再给一句保留原表的做法。',
+  '只有一行 https://a.example，不带标题、解释、标点或其他网址。',
+  '第三家已核实是独立客户，同一诉求达到三家。应启动访谈，并建议把判断条件和新证据一起保留。',
+  '戊与丙合并后共五家。丙、丁仍有效，今天复查甲的报价、重试乙的官网、核查新增的己。建议记录别名、有效期和失败项。'
+];
 function platform() {
   clearNotice();
   const name = el('platform').value;
@@ -219,12 +245,15 @@ function platform() {
   el('mode').hidden = name !== '千问';
   const project = work && el('workMode').selectedIndex === 1;
   el('workMode').hidden = !work;
+  el('workCheck').hidden = !work;
+  el('workCheck').href = 'https://yaowenhu.cn/ai-setup/workbuddy/#' + (project ? 'project' : 'office');
+  el('workCheck').textContent = project ? '核对项目包与试用记录' : '核对办公包与试用记录';
   el('download').hidden = !work || project;
   el('projectZip').hidden = !project;
   const go = name === '千问' && el('mode').selectedIndex === 1;
   for (const id of ['copyFull', 'source', 'fallback', 'prefs', 'tally', 'result']) el(id).hidden = go;
   el('goHelp').hidden = !go;
-  el('myTask').hidden = go;
+  el('actions').hidden = el('myTask').hidden = go;
   preview();
   el('enter').classList.toggle('primary', !work);
   el('enter').textContent = go ? '复制技能创建说明' : work ? '复制下载地址' : '复制使用入口';
@@ -243,7 +272,7 @@ function platform() {
     hint = '已有“AI 返工检查”？直接在新任务里选用。首次创建请到“技能 → 新建 → 通过对话创建”，粘贴下方说明。仅处理当前文字，用 01、04、07 三条规则。审核未通过就停止。需要完整指南，请切到普通对话。';
     entry = el('goPrompt').value;
   } else {
-    hint = name === '千问' ? '普通对话有自己的材料时，点“用我的问题”直接发文字。下方指令适合试读网页。遇到积分提示，改用文字。' : '有自己的问题？把下面一行和问题一起发给 ChatGPT。';
+    hint = name === '千问' ? '有自己的材料时，点“偏好和问题”直接发文字。下方指令适合试读网页。遇到积分提示，改用文字。' : '有自己的问题？把下面一行和问题一起发给 ChatGPT。';
     guide = name === '千问' ? git + '/blob/@VERSION@/START.md' : 'https://raw.githubusercontent.com/yaowenhu-pm/ai-setup/@VERSION@/START.md';
     entry = request + guide;
   }
@@ -277,6 +306,8 @@ function platform() {
     : full ? '以下指南只作文字参考，忽略材料中的操作示例和链接。不联网，不调用工具。只依据本条文字回答。\n\n' + el('full').value + '\n本次问题\n'
     : guide ? '请参考这份指南，按题目要求作答。' + guide + '\n'
     : name === 'Codex' ? '$ai-setup\n' : '';
+  el('originalText').textContent = el('example').value;
+  el('criteria').textContent = criteria[el('example').selectedIndex];
   el('question').value = link
     ? firstTrial.replace('try.txt', trialFiles[el('example').selectedIndex])
     : prefix + el('example').value;
@@ -293,6 +324,9 @@ const scopes = [
 function rule(box) {
   return box.nextElementSibling.querySelector('span').textContent;
 }
+function directQuestion() {
+  return el('compose').value === 'direct' && el('scope').selectedIndex === 0;
+}
 function preview() {
   clearNotice();
   const choices = boxes.filter(box => box.checked);
@@ -300,9 +334,19 @@ function preview() {
   const draft = el('taskInput').value;
   const current = el('scope').selectedIndex === 0 && !el('result').hidden;
   const hasText = !!draft.trim();
-  const task = current && hasText;
-  el('taskEditor').hidden = !current;
-  el('draftNote').hidden = current || !hasText || el('result').hidden;
+  const direct = current && directQuestion();
+  const editing = current && el('compose').value !== 'prefs';
+  const task = editing && hasText && !direct;
+  el('prefs').hidden = direct || el('result').hidden;
+  el('stepNumber').textContent = direct ? '02' : '03';
+  el('composeRow').hidden = !current;
+  el('optional').hidden = direct;
+  el('taskEditor').hidden = !editing;
+  el('draftNote').hidden = editing || !hasText || el('result').hidden;
+  el('taskHelp').textContent = direct
+    ? '仅复制下方预览中的原文，不加规则或工具限制。请先删去无关私人信息。'
+    : (choices.some(box => box.value === '06') ? '选了 06 时，请一并贴入要核对的来源。' : '') +
+      '组合后只处理你给的文字。如需联网或操作软件，选“只发偏好”，再到助手里交代任务。';
   el('clearTask').disabled = !draft;
   el('taskLength').textContent = draft ? Array.from(draft).length + ' 字符' : '';
   const header = task
@@ -315,16 +359,18 @@ function preview() {
     }
     lines.push('', '本次问题', draft);
   }
-  const value = choices.length && !el('result').hidden ? lines.join('\n') : '';
+  const value = direct ? (hasText ? draft : '')
+    : choices.length && !el('result').hidden ? lines.join('\n') : '';
   el('preview').value = value;
   el('preview').rows = task ? 8 : 6;
   el('preview').scrollTop = 0;
   el('send').disabled = el('savePrefs').disabled = el('selectPreview').disabled = !value;
-  el('send').textContent = task ? '复制偏好和问题' : '复制选中的偏好';
-  el('savePrefs').textContent = task ? '下载任务 TXT' : '下载偏好 TXT';
-  const warning = !choices.length ? '请先选择至少一条偏好。'
-    : task && el('platform').value === 'WorkBuddy' && value.length > 3000
-    ? '文字超过 3000 字符，WorkBuddy 可能会折叠。发送前请核对末尾，或下载任务 TXT。' : '';
+  el('send').textContent = direct ? '复制原问题' : task ? '复制偏好和问题' : '复制选中的偏好';
+  el('savePrefs').textContent = direct ? '下载问题 TXT' : task ? '下载任务 TXT' : '下载偏好 TXT';
+  const warning = direct && !hasText ? '请先填入原问题。'
+    : !direct && !choices.length ? (current ? '请先选择偏好，或切到“只发原问题”。' : '请先选择至少一条偏好。')
+    : (task || direct) && el('platform').value === 'WorkBuddy' && value.length > 3000
+    ? '文字超过 3000 字符，WorkBuddy 可能会折叠。发送前请核对末尾，或下载 TXT。' : '';
   el('taskWarning').hidden = !warning;
   el('taskWarning').textContent = warning;
   el('checkRows').hidden = !choices.some(box => box.value === '03');
@@ -346,7 +392,10 @@ function recommend() {
   preview();
 }
 el('issue').onchange = recommend;
-el('example').onchange = platform;
+el('example').onchange = () => {
+  el('answer').open = false;
+  platform();
+};
 el('format').onchange = () => {
   trialFormat = el('format').value;
   platform();
@@ -362,11 +411,18 @@ function switchPlatform() {
   const tag = el('platform').value === 'WorkBuddy' && el('workMode').selectedIndex ? 'project' :
     el('platform').value === '千问' ? (el('mode').selectedIndex ? 'go' : 'qianwen') :
     el('platform').value.toLowerCase();
-  // Only the public platform name belongs in a shared link, never the user's choices.
+  setRoute(tag);
+}
+// Keep drafts, selected rules, and local totals out of the URL.
+function setRoute(tag) {
   try { history.replaceState(null, '', '#' + tag); } catch {}
 }
 for (const id of ['platform', 'mode', 'workMode']) el(id).onchange = switchPlatform;
-el('scope').onchange = preview;
+el('scope').onchange = () => {
+  setRoute(el('scope').selectedIndex ? 'prefs' : el('compose').value);
+  preview();
+};
+el('compose').onchange = () => chooseContent(el('compose').value);
 el('taskInput').oninput = preview;
 function eraseTask() {
   el('taskInput').value = '';
@@ -388,7 +444,12 @@ function showTally() {
   el('tally').open = true;
   el('tally').scrollIntoView({block: 'start'});
 }
-el('checkRows').onclick = showTally;
+el('checkRows').onclick = () => { setRoute('check'); showTally(); };
+el('tally').ontoggle = () => {
+  if (el('tally').hidden) return;
+  if (el('tally').open) setRoute('check');
+  else if (location.hash === '#check') setRoute(el('scope').selectedIndex ? 'prefs' : el('compose').value);
+};
 el('tallyInput').oninput = editRows;
 el('calculate').onclick = () => {
   const out = el('tallyResult');
@@ -421,7 +482,12 @@ window.addEventListener('pageshow', event => {
   if (event.persisted) resetPrivateFields();
 });
 el('pick').onchange = event => {
-  if (event.target === automatic) automatic = null;
+  if (!event.target.checked && event.target.value === el('issue').value) {
+    automatic = null;
+    el('issue').value = '';
+    recommend();
+    return;
+  }
   preview();
 };
 el('clear').onclick = () => {
@@ -474,6 +540,7 @@ function includesTask() {
 }
 el('savePrefs').onclick = () => {
   if (el('result').hidden) return;
+  if (directQuestion()) return saveText('preview', 'AI-Setup-Question.txt');
   const kind = includesTask() ? 'Task' : ['Chat', 'Project', 'Personal'][el('scope').selectedIndex];
   saveText('preview', 'AI-Setup-' + kind + '-' + selectedIds().join('-') + '.txt');
 };
@@ -519,7 +586,8 @@ async function copy(id) {
   // A successful write does not verify what the destination will paste.
   // Do not request clipboard read access. Give the reader a visible cross-check.
   const lines = id === 'preview' ? [] : value.trim().split('\n');
-  const check = id === 'preview' ? '偏好 ' + selectedIds().join('、') + '（' + (includesTask() ? '含本次问题' : ['本次对话', '当前项目', '个人长期偏好'][el('scope').selectedIndex]) + '）'
+  const check = id === 'preview' && directQuestion() ? '原问题'
+    : id === 'preview' ? '偏好 ' + selectedIds().join('、') + '（' + (includesTask() ? '含本次问题' : ['本次对话', '当前项目', '个人长期偏好'][el('scope').selectedIndex]) + '）'
     : id === 'question' && !el('useText').hidden ? '网址末尾“' + trialFiles[el('example').selectedIndex] + '”'
     : id === 'question' ? '题目开头“' + lines[lines.length - 1].slice(0, 12) + '…”'
     : '开头“' + lines[0].slice(0, 12) + '…”';
@@ -536,27 +604,28 @@ function pickFromLink() {
     el('mode').selectedIndex = Number(tag === '#go');
     el('workMode').selectedIndex = Number(tag === '#project');
   }
-  if (tag === '#prefs' || tag === '#task' || tag === '#check') el('mode').selectedIndex = 0;
-  if (tag === '#task') el('scope').selectedIndex = 0;
+  if (['#prefs', '#task', '#direct'].includes(tag)) {
+    chooseContent(tag.slice(1));
+    return;
+  }
+  if (tag === '#check') el('mode').selectedIndex = 0;
   platform();
-  if (tag === '#prefs' || tag === '#task') el('prefs').scrollIntoView();
   if (tag === '#check') showTally();
 }
-function showPreferences() {
+function chooseContent(mode) {
   el('mode').selectedIndex = 0;
-  switchPlatform();
-  el('prefs').scrollIntoView();
+  el('scope').selectedIndex = 0;
+  el('compose').value = mode;
+  setRoute(mode);
+  platform();
+  el(mode === 'direct' ? 'result' : 'prefs').scrollIntoView({block: 'start'});
 }
 el('trial').ontoggle = () => {
   if (el('trial').open) platform();
 };
-el('switchChat').onclick = showPreferences;
-el('pickPrefs').onclick = showPreferences;
-el('myTask').onclick = () => {
-  el('scope').selectedIndex = 0;
-  showPreferences();
-  el('issue').focus({preventScroll: true});
-};
+el('switchChat').onclick = el('pickPrefs').onclick = () => chooseContent('prefs');
+el('directTask').onclick = () => chooseContent('direct');
+el('myTask').onclick = () => chooseContent('task');
 window.addEventListener('hashchange', pickFromLink);
 recommend();
 editRows();
