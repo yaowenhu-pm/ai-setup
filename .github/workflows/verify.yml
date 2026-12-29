@@ -24,4 +24,5 @@ jobs:
           python3 -B tools/build.py
           python3 -B -m unittest discover -s tests -v
           node tests/reader-modes.cjs
+          node tests/tally.cjs
           git diff --exit-code -- START.md

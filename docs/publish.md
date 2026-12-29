@@ -5,7 +5,7 @@
 ## 准备版本
 
 1. 在 tools/reader.py 更新 VERSION。核对首页、平台说明、千问指南的当前版本。历史测试保留当时使用的版本。
-2. 在干净目录运行 `python3 -B tools/build.py` 和 `python3 -B -m unittest discover -s tests -v`。运行 `node tests/reader-modes.cjs` 检查模式切换。确认 START.md 与实际生成的对话版一致。对照原问题另做新会话测试。
+2. 在干净目录运行 `python3 -B tools/build.py` 和 `python3 -B -m unittest discover -s tests -v`。运行 `node tests/reader-modes.cjs` 检查模式切换和明细隔离，运行 `node tests/tally.cjs` 核对计数和错误处理。确认 START.md 与实际生成的对话版一致。对照原问题另做新会话测试。
 3. 更新阅读版 PDF 并检查排版和链接。在 dist 目录运行 `shasum -a 256 AI-Setup.pdf >> SHA256SUMS.txt`。每次重新构建后只追加一次。运行 `shasum -a 256 -c SHA256SUMS.txt`，确认七个目标文件都在清单内。
 4. 对待发布提交在三个系统执行 Verify release。通过后发布七份文件和校验清单。从指定版本和最新版本两条路径下载，分别核对文件内容。
 

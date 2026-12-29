@@ -50,10 +50,13 @@ def build_reader(root: Path, out: Path, *, publish_site=False) -> str:
     template = Path(__file__).with_name("reader.html").read_text(encoding="utf-8")
     trials = {"try.txt" if i == 1 else f"try-{i}.txt": compact + q
               for i, q in enumerate(questions, 1)}
-    parts = {"TRIAL_FILES": json.dumps(list(trials)), "COMPACT": escape(compact, quote=False), "VERSION": VERSION,
+    tally = Path(__file__).with_name("tally.js").read_text(encoding="utf-8")
+    if "</script" in tally.lower():
+        raise ValueError("Unsafe embedded script")
+    parts = {"TALLY": tally, "TRIAL_FILES": json.dumps(list(trials)), "COMPACT": escape(compact, quote=False), "VERSION": VERSION,
              "GUIDE": escape(guide, quote=False), "RULES": "\n".join(labels),
              "QIANWEN": escape(prompts[0], quote=False), "EXAMPLES": examples}
-    page = re.sub(r"@(TRIAL_FILES|COMPACT|VERSION|GUIDE|RULES|QIANWEN|EXAMPLES)@", lambda m: parts[m[1]], template)
+    page = re.sub(r"@(TALLY|TRIAL_FILES|COMPACT|VERSION|GUIDE|RULES|QIANWEN|EXAMPLES)@", lambda m: parts[m[1]], template)
     out.mkdir(parents=True, exist_ok=True)
     (out / "AI-Setup.html").write_bytes(page.encode("utf-8"))
     if publish_site:

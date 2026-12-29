@@ -37,6 +37,12 @@ main>section:first-of-type{border:1px solid #cbdcd8;padding:22px 24px 16px;backg
 #taskLength{font-variant-numeric:tabular-nums}
 #clearTask{padding:6px 11px;min-height:40px;font-size:14px}
 #taskWarning{border-left:3px solid #aa654e;padding-left:10px;margin:10px 0}
+#tally{margin-top:18px;border-block:1px solid #bdccca;padding:5px 0}
+#tally summary{font-size:17px}
+#tally label{font-weight:600}
+#tallyResult:not(:empty){display:block;padding:12px 14px;border-left:3px solid #11595a;background:#f0f5f2;margin-bottom:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+#tallyResult[data-error="true"]{border-color:#984a32;background:#fff3ec;color:#783a25}
+#tallyInput{font:15px/1.7 ui-monospace,monospace;tab-size:4;margin-top:6px;white-space:pre;overflow:auto}
 #previewLabel{display:block;font-weight:600;margin:10px 0 6px}
 #trial .options{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:4px 0 10px}
 #trial .options>div{display:flex;gap:8px;align-items:center;min-width:0}
@@ -160,11 +166,21 @@ summary{padding:8px 0;font-weight:600}
 <option value="">自己选择</option>
 </select>
 <div id="suggest" aria-live="polite"></div>
+<button type="button" hidden id="checkRows">用明细核对进度</button>
 <details id="more"><summary>从 16 条原文中增减</summary>
 <div id="pick">@RULES@</div>
 </details>
 <div class="row"><small id="chosen" aria-live="polite"></small><button id="clear">清空选择</button></div>
 </section>
+<details id="tally">
+<summary>在本地核对进度</summary>
+<p class="note" id="tallyHelp">可从表格复制三列或四列。每行一件事，列间用制表符或竖线。先统一对象名称，编号要唯一。分组可整列省略。明细不进入下方问题、剪贴板或下载文件。</p>
+<label for="tallyInput">事项编号｜对象｜状态｜分组</label>
+<textarea id="tallyInput" rows="5" autocomplete="off" spellcheck="false" aria-describedby="tallyHelp tallyRules" placeholder="甲｜客户 A｜已完成｜新增"></textarea>
+<p id="tallyRules" class="note">状态请填已完成、部分完成或未完成。完成率只计已完成。一个对象名下的事项全部完成，才算该对象完成。</p>
+<div class="row"><button type="button" class="primary" id="calculate">核对明细</button><button type="button" id="fillRows">试用示例</button><button type="button" id="resetRows">清空明细</button></div>
+<output aria-live="polite" id="tallyResult"></output>
+</details>
 <section id="result">
 <h2><span>03</span>预览要发的话</h2>
 <div class="row"><label for="scope">使用范围</label>
@@ -187,6 +203,7 @@ summary{padding:8px 0;font-weight:600}
 <footer><p>文字与 TXT 在当前浏览器内生成。网址只标识入口，不含问题或选中偏好。清空本页不会删除系统剪贴板、已下载的文件或已发送的消息。本页不代发消息，也不改动偏好或任务。打开外部链接需联网。</p>© 2026 <a href="https://github.com/yaowenhu-pm/ai-setup">yaowenhu-pm · AI Setup</a>　内容采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>，仅限非商业使用。</footer>
 <output id="notice" role="status"></output>
 <script>
+@TALLY@
 const el = id => document.getElementById(id);
 const git = 'https://github.com/yaowenhu-pm/ai-setup';
 const trialFiles = @TRIAL_FILES@;
@@ -205,7 +222,7 @@ function platform() {
   el('download').hidden = !work || project;
   el('projectZip').hidden = !project;
   const go = name === '千问' && el('mode').selectedIndex === 1;
-  for (const id of ['copyFull', 'source', 'fallback', 'prefs', 'result']) el(id).hidden = go;
+  for (const id of ['copyFull', 'source', 'fallback', 'prefs', 'tally', 'result']) el(id).hidden = go;
   el('goHelp').hidden = !go;
   el('myTask').hidden = go;
   preview();
@@ -310,6 +327,7 @@ function preview() {
     ? '文字超过 3000 字符，WorkBuddy 可能会折叠。发送前请核对末尾，或下载任务 TXT。' : '';
   el('taskWarning').hidden = !warning;
   el('taskWarning').textContent = warning;
+  el('checkRows').hidden = !choices.some(box => box.value === '03');
 }
 let automatic;
 function recommend() {
@@ -358,10 +376,49 @@ el('clearTask').onclick = () => {
   eraseTask();
   el('taskInput').focus();
 };
+function editRows() {
+  const empty = !el('tallyInput').value.trim();
+  el('fillRows').disabled = !empty;
+  el('calculate').disabled = empty;
+  el('resetRows').disabled = !el('tallyInput').value;
+  el('tallyResult').textContent = '';
+  clearNotice();
+}
+function showTally() {
+  el('tally').open = true;
+  el('tally').scrollIntoView({block: 'start'});
+}
+el('checkRows').onclick = showTally;
+el('tallyInput').oninput = editRows;
+el('calculate').onclick = () => {
+  const out = el('tallyResult');
+  try {
+    out.textContent = tallyRows(el('tallyInput').value);
+    out.dataset.error = 'false';
+  } catch (error) {
+    out.textContent = error.message;
+    out.dataset.error = 'true';
+  }
+};
+el('fillRows').onclick = () => {
+  if (el('tallyInput').value.trim()) return;
+  el('tallyInput').value = '甲｜客户 A｜已完成｜新增\n乙｜客户 A｜未完成｜新增\n丙｜客户 B｜已完成｜新增\n丁｜客户 C｜未完成｜原有';
+  editRows();
+  el('calculate').onclick();
+};
+function clearRows() {
+  el('tallyInput').value = '';
+  editRows();
+}
+el('resetRows').onclick = clearRows;
+function resetPrivateFields() {
+  eraseTask();
+  clearRows();
+}
 // Remove both editable and derived text before a page can enter the back/forward cache.
-window.addEventListener('pagehide', eraseTask);
+window.addEventListener('pagehide', resetPrivateFields);
 window.addEventListener('pageshow', event => {
-  if (event.persisted) eraseTask();
+  if (event.persisted) resetPrivateFields();
 });
 el('pick').onchange = event => {
   if (event.target === automatic) automatic = null;
@@ -479,10 +536,11 @@ function pickFromLink() {
     el('mode').selectedIndex = Number(tag === '#go');
     el('workMode').selectedIndex = Number(tag === '#project');
   }
-  if (tag === '#prefs' || tag === '#task') el('mode').selectedIndex = 0;
+  if (tag === '#prefs' || tag === '#task' || tag === '#check') el('mode').selectedIndex = 0;
   if (tag === '#task') el('scope').selectedIndex = 0;
   platform();
   if (tag === '#prefs' || tag === '#task') el('prefs').scrollIntoView();
+  if (tag === '#check') showTally();
 }
 function showPreferences() {
   el('mode').selectedIndex = 0;
@@ -501,6 +559,7 @@ el('myTask').onclick = () => {
 };
 window.addEventListener('hashchange', pickFromLink);
 recommend();
+editRows();
 pickFromLink();
 </script>
 </body>

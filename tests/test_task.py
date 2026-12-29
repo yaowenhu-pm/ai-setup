@@ -33,20 +33,21 @@ class TaskReader(unittest.TestCase):
 
     def test_task_link_opens_the_same_reader(self):
         self.assertEqual(self.offline, self.page)
-        self.assertNotIn("task", [a.get("id") for _, a in self.tags])
+        self.assertFalse({"task","check"} & {a.get("id") for _, a in self.tags})
         self.assertTrue("#task" in self.page, "Missing #task route")
         for filename in ("README.md", "docs/guide.md"):
             text = (ROOT / filename).read_text(encoding="utf-8")
             self.assertTrue("https://yaowenhu.cn/ai-setup/#task" in text, filename)
+            self.assertTrue("https://yaowenhu.cn/ai-setup/#check" in text, filename)
 
     def test_task_and_preview_start_empty(self):
-        for field in ("taskInput", "preview"):
+        for field in ("taskInput", "tallyInput", "preview"):
             matches = [a for tag, a in self.tags if tag == "textarea" and a.get("id") == field]
             self.assertEqual(len(matches), 1, field)
             attrs = matches[0]
             empty = rf"""<textarea\b[^>]*\bid=["']{field}["'][^>]*>\s*</textarea>"""
             self.assertIsNotNone(re.search(empty, self.page), field)
-            if field == "taskInput":
+            if field != "preview":
                 self.assertNotIn("readonly", attrs)
                 self.assertEqual(attrs.get("autocomplete"), "off")
                 self.assertEqual(attrs.get("spellcheck"), "false")

@@ -379,9 +379,60 @@ async function testRealTask() {
   console.log('Verified private draft composition, five routes, both rule-only scopes, Go! isolation, TXT and page exit.');
 }
 
+async function testTally() {
+  visit('task');
+  choose('issue', '03');
+  el('taskInput').value = '独立的脱敏任务';
+  el('taskInput').oninput();
+  const preview = el('preview').value;
+  assert(!el('checkRows').hidden);
+  el('checkRows').onclick();
+  assert(el('tally').open && el('tally').scrolled);
+  const render = () => el('tallyResult').textContent;
+  const fill = data => {
+    el('tallyInput').value = data;
+    el('tallyInput').oninput();
+    assert.equal(render(), '');
+  };
+  el('fillRows').onclick();
+  assert.match(render(), /事项共 4 项，已完成 2 项（50%）/);
+  assert.match(render(), /分组「新增」共 2 个对象，已完成 1 个对象（50%）/);
+  assert.match(render(), /未完事项编号 乙、丁$/);
+  const rows = '001\t青禾\t未完成\t临时分组\n002\t山谷\t已完成\t常规';
+  fill(rows);
+  assert(el('fillRows').disabled);
+  el('fillRows').onclick();
+  assert.equal(el('tallyInput').value, rows);
+  el('calculate').onclick();
+  assert.match(render(), /未完事项编号 001$/);
+  assert.equal(el('preview').value, preview);
+  assert.equal(tag.hash, '#task');
+  await checkFile('savePrefs', 'AI-Setup-Task-03.txt', preview);
+  assert(!el('notice').textContent.includes('临时分组'));
+  fill(rows + '\n001\t山谷\t已完成\t常规');
+  el('calculate').onclick();
+  assert.equal(el('tallyResult').dataset.error, 'true');
+  assert.match(render(), /第 3 行.*第 1 行.*重复/);
+  assert.doesNotMatch(render(), /未完事项编号|青禾/);
+  el('resetRows').onclick();
+  assert.equal(el('tallyInput').value, '');
+  assert(el('calculate').disabled);
+  assert.equal(el('preview').value, preview);
+  visit('go');
+  assert(el('tally').hidden);
+  visit('check');
+  assert(el('tally').open && !el('tally').hidden);
+  el('fillRows').onclick();
+  listeners.pagehide();
+  assert.equal(render(), '');
+  assert.equal(el('tallyInput').value + el('taskInput').value, '');
+  console.log('Verified local totals, draft isolation, invalidation, duplicate handling and exit.');
+}
+
 (async () => {
   await testModes();
   testGo();
   await testCopy();
   await testRealTask();
+  await testTally();
 })().catch(e => { console.error(e); process.exitCode = 1; });
