@@ -6,9 +6,11 @@
 
 ## 一句话开始
 
-**没有现成问题**　[下载一道试题](https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.4.0/AI-Setup-Trial.txt)，将 TXT 附给助手，发一句“请做文件末尾的题，按原题格式回答，先不改设置。”能读网页的助手可以直接发下面这一句。试题采用虚构数据，只在本次使用。
+**先发这一行**　把它发给能读网页的助手，看看它会怎样修复一张表。题目只用虚构数据，不要求你提供工作材料或安装技能。
 
 > 请做网页末尾的题，按原题格式回答，先不改设置。https://yaowenhu.cn/ai-setup/try.txt
+
+[首题](https://yaowenhu.cn/ai-setup/try.txt)已分别在 ChatGPT、千问和 Codex 测过一次。Codex 当时借助已连接的 Ego Lite 打开网页。若助手读不到网址，点试用页的“改发文字”，在新对话发整段，或[下载首题 TXT](https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.5.0/AI-Setup-Trial.txt)。
 
 **有自己的问题**　把下面一行和自己的任务一起发。只有链接时，可以先请助手演示一个例子。部分助手只会概括网页，链接本身不授权安装、修改设置或读取私人资料。
 
@@ -20,31 +22,31 @@
 
 只做一次简短任务，直接问就好。[16 次空白会话对照](tests/paired-trials.md)中，两组都不需要追问。经常漏项、需要复用偏好或担心改错已有设置时，再选下面的方式。
 
-**用 WorkBuddy**　想先试一次，在电脑端选“仅问答”，或从手机端添加 TXT。日常办公下载[技能上传包](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/ai-setup-workbuddy.zip)，在“技能 → 添加技能 → 上传技能”导入。只想在本地代码项目试用，下载[独立项目包](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup-WorkBuddy-Project.zip)，解压后打开项目目录。两种入口都无需先连 GitHub。文件已核对，客户端调用待验证。[按场景选包](docs/platforms.md#workbuddy)
+**用 WorkBuddy**　想先试一次，在电脑端选“仅问答”，或从手机端添加 TXT。日常办公下载[技能上传包](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/ai-setup-workbuddy.zip)，在“技能 → 添加技能 → 上传技能”导入。只想在本地代码项目试用，下载[独立项目包](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup-WorkBuddy-Project.zip)，解压后打开项目目录。本地项目内另有两条试题命令。输入斜杠查找 `/ai-try-1` 和 `/ai-try-2`。两种入口都无需先连 GitHub。已核对文件，命令和技能在客户端的实际行为待验证。[按场景选包](docs/platforms.md#workbuddy)
 
 **用 Codex**　在目标项目发送下面一行。如果项目限制写入，先用试题体验。确认安装后在新对话中输入 `$ai-setup`，说一件你想改进的事。
 
 ```text
-请只在当前项目安装这个 Skill。已有同名技能先比对，相同则复用，有差异先列出，不覆盖。若项目目录不可写，停止安装，给出项目包下载地址和免安装试用方法。不改全局配置、个人偏好或定时任务。https://github.com/yaowenhu-pm/ai-setup/tree/v1.4.0/skills/ai-setup
+请只在当前项目安装这个 Skill。已有同名技能先比对，相同则复用，有差异先列出，不覆盖。若项目目录不可写，停止安装，给出项目包下载地址和免安装试用方法。不改全局配置、个人偏好或定时任务。https://github.com/yaowenhu-pm/ai-setup/tree/v1.5.0/skills/ai-setup
 ```
 
 **用 ChatGPT 或其他能读链接的助手**　复制这一行，然后给出一个真实例子。
 
 ```text
-请按指南完成我的任务。只要结果时按指定格式结束，需要建议时再附一条相关规则及其编号和原文。没读到指南请直说，先不改设置。https://raw.githubusercontent.com/yaowenhu-pm/ai-setup/v1.4.0/START.md
+请按指南完成我的任务。只要结果时按指定格式结束，需要建议时再附一条相关规则及其编号和原文。没读到指南请直说，先不改设置。https://raw.githubusercontent.com/yaowenhu-pm/ai-setup/v1.5.0/START.md
 ```
 
 **用千问普通对话**　把这一行和具体任务一起发出。若读取后提示额度不足，另开普通对话，直接粘贴[对话版正文](START.md)和问题。[查看两种方式的实测结果](tests/field-checks.md#网页原题复测)。
 
 ```text
-请按指南完成我的任务。只要结果时按指定格式结束，需要建议时再附一条相关规则及其编号和原文。没读到指南请直说，先不改设置。https://github.com/yaowenhu-pm/ai-setup/blob/v1.4.0/START.md
+请按指南完成我的任务。只要结果时按指定格式结束，需要建议时再附一条相关规则及其编号和原文。没读到指南请直说，先不改设置。https://github.com/yaowenhu-pm/ai-setup/blob/v1.5.0/START.md
 ```
 
 **用千问 Go!**　想反复检查文字时，按[三条规则版](docs/qianwen.md)创建个人技能。已有“AI 返工检查”，直接在“新任务 → 技能”中选用。它只处理你这次给出的文字，覆盖独立判断、保留需求、减少重复。
 
 **助手打不开链接**　下载[对话版文本](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup-ChatGPT.txt)，将文件或正文和问题一起发给助手。也可以在[离线选择页](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup.html)挑一条偏好，先在本次对话试用。
 
-**换一道题**　在[试用页](https://yaowenhu.cn/ai-setup/)展开“先试一道题”。除千问 Go! 外，可附上 16 条偏好或完整指南，也可以验证当前入口。复制后检查题目或偏好编号，内容不符就手动选取或下载 TXT。也可以把下面这段发给助手。
+**换一道题**　在[试用页](https://yaowenhu.cn/ai-setup/)选择“我想试”，也可以直接查看[只交网址](https://yaowenhu.cn/ai-setup/try-2.txt)、[改变判断](https://yaowenhu.cn/ai-setup/try-3.txt)、[增量核查](https://yaowenhu.cn/ai-setup/try-4.txt)的原文。粘贴后核对网址末尾或偏好编号。若内容不对，回到已选中的原文手动复制，或选文字版下载 TXT。
 
 > 我的调研表原来有“甲组｜工具 A｜试过导出”和“乙组｜工具 B｜还没试”。后来我说“加上官网”，它却删掉了原来的内容。甲组官网是 https://a.example ，乙组还没查到。帮我修好表格，以后怎么少返工？
 
@@ -65,7 +67,9 @@
 
 ## 安装与撤销
 
-**升级提醒**　从 v1.3.0 起，修改、撤销已有项目偏好都要用本次预览返回的标记。假如你预览后，另一个会话新增了 07，旧预览就不能删掉它。遇到不一致，先看新变化再决定如何合并。[查看预览、确认与撤销步骤](skills/ai-setup/references/sync.md#codex-项目工具)
+**装过旧版**　本次网页变化无需安装。WorkBuddy 办公包和对话版未变。想用项目命令，另解压新版 WorkBuddy 项目包到空目录。用 Codex 修改项目偏好前，先对比并升级项目里的脚本和说明，保留自己的改动。工具遇到不能按 UTF-8 读取或包含空字符的文件会停下，[旧版混合编码的处理方法](skills/ai-setup/references/sync.md#codex-项目工具)见说明。
+
+**预览再修改**　从 v1.3.0 起，修改、撤销已有项目偏好都要用本次预览返回的标记。假如你预览后，另一个会话新增了 07，旧预览就不能删掉它。遇到不一致，先看新变化再决定如何合并。[查看预览、确认与撤销步骤](skills/ai-setup/references/sync.md#codex-项目工具)
 
 **Codex**　也可以将 [Skill 压缩包](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/ai-setup.zip)解压到目标项目的 `.agents/skills/`，确认有 `.agents/skills/ai-setup/SKILL.md`。更新前先比较差异。要停用，移出该技能目录即可。若此前另外写过偏好或设置过任务，按[保存与撤销](skills/ai-setup/references/sync.md)和[定时任务](skills/ai-setup/references/tasks.md)分别处理。
 
@@ -79,7 +83,7 @@
 
 [同题对照与复测](tests/field-checks.md)记录技能在哪些情况下有帮助，以及哪些题不装也能做对。查看[以往实测](tests/conversations.md)。助手能答对一次，仍需另行核对偏好是否保存、其他设备是否同步、提醒是否真正送达。参见[内容与平台计划](docs/roadmap.md)。[网页更新说明](docs/publish.md)列出了发布文件和回退步骤。
 
-**构建**　修改 `skills/ai-setup/references/` 后运行 `python3 tools/build.py` 生成试题 TXT、对话版文本、离线选择页、Codex 技能包、WorkBuddy 上传包与独立项目包，以及这六份文件的校验清单。阅读版 PDF 单独排版并在发布时追加校验。项目偏好工具需要 Python 3.9 或更新版本，只依赖标准库。用 `python3 -m unittest discover -s tests` 检查，再运行 `node tests/reader-modes.cjs` 验证试用页。Windows 装有 Python 启动器时可用 `py -3` 替代 `python3`。
+**构建**　修改 `skills/ai-setup/references/` 后运行 `python3 tools/build.py` 在 dist/site 生成网页和四道公开试题。另有试题 TXT、对话版文本、离线选择页、Codex 技能包、WorkBuddy 上传包与独立项目包，以及这六份文件的校验清单。阅读版 PDF 单独排版并在发布时追加校验。项目偏好工具需要 Python 3.9 或更新版本，只依赖标准库。用 `python3 -m unittest discover -s tests` 检查，再运行 `node tests/reader-modes.cjs` 验证试用页。Windows 装有 Python 启动器时可用 `py -3` 替代 `python3`。
 
 ## 隐私与许可
 

@@ -10,9 +10,15 @@
 2. 找到直接包含本说明和 `.codebuddy` 的 `AI-Setup-WorkBuddy` 文件夹。显示隐藏文件后，确认其中有 `.codebuddy/skills/ai-setup/SKILL.md` 和同一技能目录下的 `licenses/CC-BY-NC-4.0.txt`。
 3. 在 WorkBuddy [新建任务](https://www.codebuddy.cn/docs/workbuddy/Create-Task)，把这个文件夹选作本地代码开发项目的工作目录。无需将文件移入现有项目、全局技能目录或团队云端项目。
 
+## 先选题
+
+在新项目的输入框里键入斜杠，找 `/ai-try-1` 或 `/ai-try-2`。每个命令只包含下方一道原题。核对再发送。两个文件在 `.codebuddy/commands/` 中，带有仅手动触发的声明。个人技能上传包不含这两个文件。
+
+按[腾讯项目配置](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Project#项目级代码开发配置)和[任务栏说明](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Task-Bar#斜杠命令-slash-command-补全)，项目命令可以在第一条消息前补全。[命令格式](https://www.codebuddy.cn/docs/cli/slash-commands#创建自定义命令)参考腾讯 CodeBuddy 文档。当前客户端的显示、触发和技能选择能否同时保留，仍需实测。看不到命令时，直接发下面的原题。
+
 ## 试两次
 
-在同一项目里开两个空白任务。每次选用项目里的 `ai-setup`，只发对应题目，不附文件或上轮记录。如果已有同名个人技能，先核对加载来源，保留原有设置。
+在同一项目里开两个空白任务。每次选用项目里的 `ai-setup`，只发对应题目，不附文件或上轮记录。若选题后技能标签消失，重新选技能并直接粘贴原题。命令补全只说明能找到题目。如果已有同名个人技能，先核对加载来源，保留原有设置。
 
 **第一次**
 

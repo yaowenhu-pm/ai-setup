@@ -72,7 +72,7 @@ def build():
     project = out / "AI-Setup-WorkBuddy-Project.zip"
     chat.write_bytes(content.encode("utf-8"))
     trial = out / "AI-Setup-Trial.txt"
-    trial.write_bytes(build_reader(ROOT, out).encode("utf-8"))
+    trial.write_bytes(build_reader(ROOT, out, publish_site=True).encode("utf-8"))
     package(codex, ((name, source(name)) for name in FILES))
     # The standalone skill needs no scripts, additional references or private paths.
     license_path = "licenses/CC-BY-NC-4.0.txt"
@@ -80,7 +80,19 @@ def build():
     package(workbuddy, skill_files)
     # Share the exact same two files without collecting anything from a local project.
     project_files = [(f".codebuddy/skills/ai-setup/{name}", text) for name, text in skill_files]
-    project_files.append(("README.md", source("docs/workbuddy-project.md", root=ROOT)))
+    guide = source("docs/workbuddy-project.md", root=ROOT)
+    project_files.append(("README.md", guide))
+    # Only the two public questions, verbatim. No answer key, inline shell or tool grants.
+    questions = re.findall(r"^> (.+)$", guide, re.M)
+    expected = re.findall(r"^> (.+)$", source("docs/platforms.md", root=ROOT), re.M)
+    if len(questions) != 2 or questions != expected[:2]:
+        raise ValueError("WorkBuddy trials must match the first two questions")
+    for i, q in enumerate(questions, 1):
+        if re.search(r"[!@$`\x00]", q):
+            raise ValueError("WorkBuddy commands require plain text")
+        text = (f"---\ndescription: AI Setup 试题 {i}\n"
+                f"disable-model-invocation: true\n---\n\n{q}\n")
+        project_files.append((f".codebuddy/commands/ai-try-{i}.md", text))
     package(project, project_files, root="AI-Setup-WorkBuddy")
     assets = (chat, out / "AI-Setup.html", workbuddy, codex, project, trial)
     sums = "".join(f"{sha256(path.read_bytes()).hexdigest()}  {path.name}\n"

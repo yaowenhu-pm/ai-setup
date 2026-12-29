@@ -24,6 +24,7 @@ for (const [, kind, id, contents] of html.matchAll(/<(textarea|select) [^>]*id="
   if (kind === 'textarea') field.value = decode(contents);
   else {
     const options = [...contents.matchAll(/<option(?: value="([^"]*)")?>([^<]*)<\/option>/g)];
+    field.options = options.map(() => ({}));
     const values = options.map(([, value, title]) => decode(value ?? title));
     Object.defineProperty(field, 'value', {
       get() { return values[this.selectedIndex] ?? ''; },
@@ -39,11 +40,10 @@ const boxes = [...html.matchAll(/type="checkbox" value="(\d+)"><span><b>([^<]+)<
 assert.equal(boxes.length, 16);
 const buttons = [...fields.values()].filter(b => b.dataset.copy);
 const tag = { hash: '#chatgpt' };
-const prefsLink = {}, listeners = {}, clipboard = {};
+const prefsLink = el('pickPrefs'), listeners = {}, clipboard = {};
 const urls = new Map(), downloads = [];
 const doc = {
   getElementById: el,
-  querySelector: selector => selector === 'a[href="#prefs"]' ? prefsLink : null,
   querySelectorAll: selector => ({ '#pick input': boxes, '[data-copy]': buttons })[selector],
   body: { append(link) { link.attached = true; } },
   createElement: type => type !== 'a' ? {} : {
@@ -63,6 +63,14 @@ const context = vm.createContext({
   history: { replaceState(_s, _t, hash) { tag.hash = hash; } },
   setTimeout() {}, clearTimeout() {},
 });
+// The same file opened from disk must not require a live URL.
+vm.runInContext(html.split('<script>')[1].split('</script>')[0],
+  vm.createContext({ document: { ...doc, querySelectorAll(selector) {
+      return selector === '#pick input' ? boxes.map(box => ({ ...box })) : doc.querySelectorAll(selector);
+    } }, location: { hash: '', protocol: 'file:' },
+    navigator: {}, window: { addEventListener() {} }, setTimeout() {}, clearTimeout() {} }));
+assert.equal(el('format').value, 'short');
+assert.equal(el('question').value, read('AI-Setup-Trial.txt'));
 vm.runInContext(html.split('<script>')[1].split('</script>')[0], context);
 function visit(key) { tag.hash = '#' + key; listeners.hashchange(); }
 function choose(id, value) { el(id).value = value; el(id).onchange(); }
@@ -92,8 +100,14 @@ function noTrialFile() {
 async function testModes() {
   const compact = el('compact').value;
   const full = read('AI-Setup-ChatGPT.txt');
-  assert.equal(el('format').value, 'short');
-  assert.equal(el('question').value, read('AI-Setup-Trial.txt'));
+  // The published one-line instruction used to be missing from the reader.
+  assert.equal(el('format').value, 'link');
+  assert.equal(el('question').value, '请做网页末尾的题，按原题格式回答，先不改设置。https://yaowenhu.cn/ai-setup/try.txt');
+  assert.match(html, /<details id="trial" open>/);
+  assert.doesNotMatch(html, /href="#prefs"/);
+  assert.equal(read('site/index.html'), html);
+  assert.equal(read('site/start.txt'), full);
+  assert.equal(read('site/try.txt'), read('AI-Setup-Trial.txt'));
   assert.equal(el('full').value, full);
   assert.equal(el('issue').value, '04');
   for (const box of boxes) assert(compact.includes(box.nextElementSibling.querySelector('span').textContent));
@@ -112,6 +126,24 @@ async function testModes() {
     const work = ['workbuddy', 'project'].includes(key);
     if (work) assert.equal(el('entry').value, el(key === 'project' ? 'projectZip' : 'download').href);
     if (key === 'codex') assert.match(el('entry').value, /项目目录不可写.*不改全局配置/);
+    assert.equal(el('format').options[0].hidden, work);
+    if (!work) {
+      choose('format', 'link');
+      for (let i = 0; i < 4; i++) {
+        el('example').selectedIndex = i;
+        el('example').onchange();
+        const file = i === 0 ? 'try.txt' : 'try-' + (i + 1) + '.txt';
+        const ask = '请做网页末尾的题，按原题格式回答，先不改设置。https://yaowenhu.cn/ai-setup/' + file;
+        assert.equal(el('question').value, ask);
+        assert.equal(read('site/' + file), compact + el('example').value);
+        assert(!el('useText').hidden);
+        noTrialFile();
+        el('useText').onclick();
+        assert.equal(el('question').value, read('site/' + file));
+        assert(el('useText').hidden && !el('saveTrial').hidden);
+        choose('format', 'link');
+      }
+    }
     for (const format of ['short', 'full', 'current']) {
       choose('format', format);
       for (let i = 0; i < 4; i++) {
@@ -122,6 +154,8 @@ async function testModes() {
         seen.add(question);
         if (format === 'current') {
           noTrialFile();
+          const command = key === 'project' && i < 2 ? '/ai-try-' + (i + 1) : null;
+          assert.equal(el('trialHint').textContent.match(/\/ai-try-\d+/)?.[0] ?? null, command);
           if (work) assert.equal(text, question);
           else if (key === 'codex') assert.equal(text, '$ai-setup\n' + question);
           else {
@@ -143,6 +177,16 @@ async function testModes() {
   }
   assert.equal(seen.size, 4);
   assert.equal(downloads.length, 40);
+  visit('chatgpt');
+  choose('format', 'link');
+  visit('workbuddy');
+  assert.equal(el('format').value, 'short');
+  assert(el('useText').hidden);
+  assert.equal(el('question').value, compact + el('example').value);
+  visit('go');
+  assert(el('useText').hidden && el('formatRow').hidden);
+  assert.equal(el('question').value, el('example').value);
+  console.log('Verified 12 single-line trials, plain-text fallback and WorkBuddy defaults.');
   console.log('Verified six routes and 40 UTF-8 downloads across five platforms or modes.');
 }
 
@@ -178,6 +222,7 @@ async function testCopy() {
   visit('chatgpt');
   await el('enter').onclick();
   assert.equal(written, el('entry').value);
+  assert.deepEqual(el('entry').range, [0, written.length]);
   assert(el('notice').textContent.includes(written.slice(0, 12)));
   assert(el('notice').textContent.includes(String(Array.from(written).length)));
   choose('format', 'short');
@@ -202,6 +247,28 @@ async function testCopy() {
   assert(el('send').disabled && el('savePrefs').disabled);
   assert.equal(el('preview').value, '');
 
+  // Delayed Codex installation text must not overwrite a later ChatGPT copy.
+  visit('codex');
+  const delayed = [];
+  clipboard.writeText = v => new Promise(resolve => {
+    delayed.push(() => { written = v; resolve(); });
+  });
+  const first = el('enter').onclick();
+  visit('chatgpt');
+  const second = el('enter').onclick();
+  assert.equal(delayed.length, 1, 'Never race two clipboard writes');
+  assert.match(el('notice').textContent, /上一次复制/);
+  delayed[0]();
+  await Promise.all([first, second]);
+  assert.doesNotMatch(el('notice').textContent, /粘贴后请核对/);
+  clipboard.writeText = async v => { written = v; };
+  await el('enter').onclick();
+  assert.equal(written, el('entry').value);
+  choose('format', 'link');
+  await el('copyQuestion').onclick();
+  assert(el('notice').textContent.includes('try-4.txt'));
+  assert.deepEqual(el('question').range, [0, written.length]);
+  assert.equal(written, el('question').value);
   // A delayed copy must not overwrite the notice for a different selection.
   let resolveWrite;
   clipboard.writeText = () => new Promise(resolve => { resolveWrite = resolve; });

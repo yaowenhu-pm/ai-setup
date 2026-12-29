@@ -107,20 +107,22 @@ class Distribution(unittest.TestCase):
         for topic in ("独立判断", "跨端", "定时任务", "提醒", "复盘", "休息", "快捷键", "Ego Lite"):
             self.assertIn(topic, body)
 
-    def test_workbuddy_project_contains_only_the_same_skill_and_guide(self):
+    def test_workbuddy_project_has_same_skill_guide_and_two_manual_questions(self):
         out = self.repo / "dist"
         root = "AI-Setup-WorkBuddy"
         prefix = f"{root}/.codebuddy/skills/"
         readme = f"{root}/README.md"
         files = ("ai-setup/SKILL.md", "ai-setup/licenses/CC-BY-NC-4.0.txt")
+        commands = [f"{root}/.codebuddy/commands/ai-try-{i}.md" for i in (1, 2)]
         with ZipFile(out / WORKBUDDY_PROJECT) as project, ZipFile(out / "ai-setup-workbuddy.zip") as skill:
-            self.assertCountEqual(project.namelist(), [prefix + name for name in files] + [readme])
+            self.assertCountEqual(project.namelist(), [prefix + name for name in files] + [readme] + commands)
             self.assertIsNone(project.testzip())
             for item in project.infolist():
                 self.assertEqual(item.external_attr >> 16, stat.S_IFREG | 0o644)
             for name in files:
                 self.assertEqual(project.read(prefix + name), skill.read(name))
             guide = project.read(readme).decode("utf-8")
+            prompts = [project.read(path).decode("utf-8") for path in commands]
         self.assertEqual(guide, (self.repo / "docs/workbuddy-project.md").read_text(encoding="utf-8"))
         links = re.findall(r"\]\(([^)\s]+)\)", guide)
         self.assertTrue(any(urlsplit(link).hostname == "www.codebuddy.cn" for link in links))
@@ -130,11 +132,29 @@ class Distribution(unittest.TestCase):
         questions = re.findall(r"^> (.+)$", guide, re.M)
         self.assertEqual(len(questions), 2)
         platform = (self.repo / "docs/platforms.md").read_text(encoding="utf-8")
-        for question in questions:
-            self.assertIn("> " + question + "\n", platform)
+        self.assertEqual(questions, re.findall(r"^> (.+)$", platform, re.M)[:2])
+        for idx, (prompt, question) in enumerate(zip(prompts, questions), 1):
+            self.assertIn(f"/ai-try-{idx}", guide)
+            self.assertEqual(prompt, f"---\ndescription: AI Setup 试题 {idx}\ndisable-model-invocation: true\n---\n\n{question}\n")
+            self.assertNotRegex(prompt, r"(?m)^!|\$\{|\x00|\x60|allowed-tools|\$ARGUMENTS")
+
+    def test_public_site_matches_each_short_question(self):
+        dist = self.repo / "dist"
+        site = dist / "site"
+        names = ["try.txt", "try-2.txt", "try-3.txt", "try-4.txt"]
+        self.assertCountEqual([p.name for p in site.iterdir()], names + ["index.html", "start.txt"])
+        self.assertEqual((site / "start.txt").read_bytes(), (dist / "AI-Setup-ChatGPT.txt").read_bytes())
+        self.assertEqual((site / "index.html").read_bytes(), (dist / "AI-Setup.html").read_bytes())
+        self.assertEqual((site / names[0]).read_bytes(), (dist / "AI-Setup-Trial.txt").read_bytes())
+        guide = (self.repo / "docs/platforms.md").read_text(encoding="utf-8")
+        questions = re.findall(r"^> (.+)$", guide, re.M)
+        prefix = (site / names[0]).read_text(encoding="utf-8").split("本次问题\n")[0]
+        for name, question in zip(names, questions):
+            self.assertEqual((site / name).read_bytes(), (prefix + "本次问题\n" + question).encode())
 
     def test_public_artifacts_exclude_private_data(self):
         parts = [self.start, (self.repo / "dist/AI-Setup-Trial.txt").read_text(encoding="utf-8"), (self.repo / "dist/AI-Setup.html").read_text(encoding="utf-8")]
+        parts.extend(p.read_text(encoding="utf-8") for p in (self.repo / "dist/site").glob("try*.txt"))
         for filename in ("ai-setup.zip", "ai-setup-workbuddy.zip", WORKBUDDY_PROJECT):
             with ZipFile(self.repo / "dist" / filename) as archive:
                 parts.extend(archive.read(member).decode("utf-8") for member in archive.infolist())

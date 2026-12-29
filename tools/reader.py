@@ -1,13 +1,14 @@
 """Build the offline reader from the portable guide and its numbered rules."""
 from html import escape
 from pathlib import Path
+import json
 import re
 
 
-VERSION = "v1.4.0"
+VERSION = "v1.5.0"
 
 
-def build_reader(root: Path, out: Path) -> str:
+def build_reader(root: Path, out: Path, *, publish_site=False) -> str:
     def read(name):
         path = root.resolve() / name
         if path.resolve() != path:
@@ -47,10 +48,17 @@ def build_reader(root: Path, out: Path) -> str:
             f'<span><b>{number}　{escape(title)}</b><span>{escape(text)}</span></span></label>'
         )
     template = Path(__file__).with_name("reader.html").read_text(encoding="utf-8")
-    parts = {"COMPACT": escape(compact, quote=False), "VERSION": VERSION,
+    trials = {"try.txt" if i == 1 else f"try-{i}.txt": compact + q
+              for i, q in enumerate(questions, 1)}
+    parts = {"TRIAL_FILES": json.dumps(list(trials)), "COMPACT": escape(compact, quote=False), "VERSION": VERSION,
              "GUIDE": escape(guide, quote=False), "RULES": "\n".join(labels),
              "QIANWEN": escape(prompts[0], quote=False), "EXAMPLES": examples}
-    page = re.sub(r"@(COMPACT|VERSION|GUIDE|RULES|QIANWEN|EXAMPLES)@", lambda m: parts[m[1]], template)
+    page = re.sub(r"@(TRIAL_FILES|COMPACT|VERSION|GUIDE|RULES|QIANWEN|EXAMPLES)@", lambda m: parts[m[1]], template)
     out.mkdir(parents=True, exist_ok=True)
     (out / "AI-Setup.html").write_bytes(page.encode("utf-8"))
-    return compact + questions[0]
+    if publish_site:
+        site = out / "site"
+        site.mkdir(exist_ok=True)
+        for name, text in {"index.html": page, "start.txt": guide, **trials}.items():
+            (site / name).write_bytes(text.encode("utf-8"))
+    return trials["try.txt"]

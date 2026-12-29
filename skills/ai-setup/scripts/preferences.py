@@ -1,5 +1,6 @@
 """Select AI Setup rules and maintain one reversible project AGENTS.md block."""
 import argparse
+from codecs import BOM_UTF8
 import difflib
 import hashlib
 import os
@@ -40,6 +41,14 @@ def render(origin, newline, body):
     return prefix + header + newline + body + b"<!-- ai-setup:end -->" + newline
 
 
+def is_utf8_text(raw):
+    # BOM-less UTF-16 with ASCII text also decodes as UTF-8, but contains NULs.
+    try:
+        return "\x00" not in raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+
+
 def split(data):
     raw = data or b""
     markers = re.findall(rb"<!--\s*ai-setup\s*:", raw, re.I)
@@ -48,13 +57,17 @@ def split(data):
         if raw and not raw.endswith(b"\n"):
             origin = b"joined"
         return raw, b"", b"", origin, b"\r\n" if b"\r\n" in raw else b"\n"
+    # An editor can add a UTF-8 BOM immediately before the first marker.
+    # Keep the BOM with the user's bytes, outside the managed block.
+    prefix = BOM_UTF8 if raw.startswith(BOM_UTF8) else b""
+    raw = raw[len(prefix):]
     conflict = "托管区被改动或标记有冲突，请先人工核对。文件未修改"
     match = BLOCK.search(raw)
     if len(markers) != 2 or not match:
         raise ValueError(conflict)
     origin, _, newline, body = match.groups()
     start = match.start() - (len(newline) if origin == b"joined" else 0)
-    if start < 0:
+    if start < 0 or not is_utf8_text(body):
         raise ValueError(conflict)
     block = raw[start:match.end()]
     if block != render(origin, newline, body):
@@ -63,7 +76,7 @@ def split(data):
         prior = render(origin, other, body.replace(newline, other))
         if block != prior.replace(other, newline):
             raise ValueError(conflict)
-    return raw[:start], body, raw[match.end():], origin, newline
+    return prefix + raw[:start], body, raw[match.end():], origin, newline
 
 
 def read(path):
@@ -133,7 +146,22 @@ def main():
         return 0
 
     original = read(path)
+    legacy = bool(original) and not is_utf8_text(original)
+    if legacy:
+        # Earlier versions could append a UTF-8 block to a non-UTF-8 file.
+        # Still allow a checked removal without decoding or rewriting its surroundings.
+        if action != "remove" and not args.remove:
+            raise ValueError(
+                "AGENTS.md 含非 UTF-8 字节或 NUL，文件未修改。请先备份。"
+                "如有旧版托管区，先用 preview --remove 核对撤销。确认原编码后再另存为 UTF-8"
+            )
+        print("AGENTS.md 含非 UTF-8 字节或 NUL。仅允许核对并撤销完整托管区，不转换原文编码。",
+              file=sys.stderr)
     before, body, after, origin, newline = split(original)
+    needs_separator = origin == b"joined" and before and after and not before.endswith(b"\n")
+    if legacy and needs_separator:
+        # An ASCII line break could split a UTF-16 code unit.
+        raise ValueError("旧版托管区前后都有正文，无法确定换行编码。请先人工核对，文件未修改")
     desired = selected.encode().replace(b"\n", newline) if selected else b""
     if action == "verify":
         if not body or (desired and body != desired):
@@ -156,7 +184,7 @@ def main():
         raise ValueError("预览标记不匹配。请重新预览，核对项目、现有偏好和拟改内容。文件未修改")
     elif action == "remove":
         # A separator that we supplied now belongs between two user rules.
-        if origin == b"joined" and before and after and not before.endswith(b"\n"):
+        if needs_separator:
             before += newline
         remaining = before + after
         save(path, original, None if not remaining and origin == b"new" else remaining)

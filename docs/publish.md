@@ -1,6 +1,6 @@
 # 网页与发版
 
-[试用页](https://yaowenhu.cn/ai-setup/)、[给助手的正文](https://yaowenhu.cn/ai-setup/start.txt)和[免安装首题](https://yaowenhu.cn/ai-setup/try.txt)对应下表的三个文件。网页由 GitHub Pages 提供。选项在本地处理，外部网页依各自服务条款运行。个人设置和聊天内容不属于发布物。
+[试用页](https://yaowenhu.cn/ai-setup/)、[给助手的正文](https://yaowenhu.cn/ai-setup/start.txt)和[免安装首题](https://yaowenhu.cn/ai-setup/try.txt)及其余三道试题对应下表六个文件。网页由 GitHub Pages 提供。选项在本地处理，外部网页依各自服务条款运行。个人设置和聊天内容不属于发布物。
 
 ## 准备版本
 
@@ -11,16 +11,17 @@
 
 ## 更新网页
 
-在独立目录检出同一仓库的 gh-pages 分支，核对仓库地址和公开提交署名。只更新以下文件。保留空的 `.nojekyll`。
+在独立目录检出同一仓库的 gh-pages 分支，核对仓库地址和公开提交署名。从干净构建的 dist/site 只复制以下六个指定文件，不复制整个目录。保留空的 `.nojekyll`。
 
 | 已核对的发布物 | 网页文件 |
 | --- | --- |
 | AI-Setup.html | index.html |
 | AI-Setup-ChatGPT.txt | start.txt |
 | AI-Setup-Trial.txt | try.txt |
+| 第二题、第三题、第四题的短版原文 | try-2.txt、try-3.txt、try-4.txt |
 
-发布后在未登录状态重新获取三个网页文件，与发布物逐字节核对。浏览器检查六个入口、四道试题、短版及全文下载、偏好导出和切回普通对话。选择页仅在链接中记录助手类型，检查分享链接不带个人选择。
+发布后在未登录状态重新获取六个网页文件，与 dist/site 的同名文件逐字节核对。浏览器检查六个入口、四道试题、短版及全文下载、偏好导出和切回普通对话。选择页仅在链接中记录助手类型，检查分享链接不带个人选择。
 
 ## 回退
 
-如果网页不可用，仍可下载上一版离线页和对话版。需要回退时，从上一次验证通过的版本提取对应文件，在 gh-pages 提交新的恢复记录，再次核对公开内容。项目偏好不是网页的一部分，按[项目工具说明](../skills/ai-setup/references/sync.md#codex-项目工具)独立管理。
+如果网页不可用，仍可下载上一版离线页和对话版。需要回退时，从上一次验证通过的版本提取对应文件，回退首页时保留已经对外分享的试题地址，在 gh-pages 提交新的恢复记录，再次核对公开内容。项目偏好不是网页的一部分，按[项目工具说明](../skills/ai-setup/references/sync.md#codex-项目工具)独立管理。

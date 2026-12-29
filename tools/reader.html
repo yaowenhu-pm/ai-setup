@@ -18,7 +18,8 @@ header nav a{font-weight:550;text-decoration:none}
 header nav a:hover{text-decoration:underline}
 h1+ p{font-size:17px}
 main>section:first-of-type{border:1px solid #cbdcd8;padding:22px 24px 16px;background:#f0f5f2;border-radius:8px;margin-top:20px}
-main>section:first-of-type h2{margin-bottom:10px}
+#assistantRow{margin-top:0}
+#assistantRow h2{margin:0 auto 0 0}
 #hint{min-height:1.7em}
 #entry{font-size:15px}
 #trial{border-block:1px solid #cbdcd8;margin:14px 0;padding:4px 0}
@@ -26,15 +27,22 @@ main>section:first-of-type h2{margin-bottom:10px}
 #trial summary{font-size:17px}
 #trial label{cursor:default}
 #trial select{flex:1 1 180px;min-width:0}
-#trialHint{margin-top:12px}
+#trialHint{margin:6px 0}
+#pickPrefs{min-height:auto;padding:0;border:0;background:none;color:#045f61;font:inherit;text-decoration:underline;text-underline-offset:4px}
+#trial .options{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:4px 0 10px}
+#trial .options>div{display:flex;gap:8px;align-items:center;min-width:0}
+#trial .options label{font-size:14px;white-space:nowrap}
+#trial .options select{flex:1 1 auto;min-width:0;width:100%}
+#question[rows="2"]{min-height:4.8em}
+@media(max-width:720px){#trial .options{grid-template-columns:1fr}}
 #notice{overflow-wrap:anywhere;pointer-events:none}
 #goHelp{border:1px solid #cbdcd8;background:white;padding:18px 22px;border-radius:8px}
 #goHelp p{margin-top:0}
-#guideLinks{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#guideLinks:not([hidden]){display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 #guideLinks a{white-space:nowrap}
 .buttonLink{color:white;background:#11595a;padding:9px 13px;border-radius:5px;text-decoration:none}
 #entry:read-only,#question:read-only,#preview:read-only{color:#2d4347}
-@media(max-width:600px){header nav{gap:10px;font-size:13px}header strong small{display:block;margin-left:0}main>section:first-of-type{padding:16px 14px 10px}h1+p{font-size:16px}.row button{white-space:normal}#guideLinks{gap:12px}#guideLinks a{font-size:14px}}
+@media(max-width:600px){header nav{gap:10px;font-size:13px}header strong small{display:block;margin-left:0}main>section:first-of-type{padding:14px 12px 10px;margin-top:12px}h1+p{font-size:16px}.row button{white-space:normal}#guideLinks{gap:12px}#guideLinks a{font-size:14px}}
 h1{font-size:clamp(26px,5vw,36px);line-height:1.4;margin:22px 0 8px}
 h2{font-size:22px;line-height:1.45;margin:0 0 16px}
 h2 span{color:#984a32;font:italic 18px Georgia,serif;margin-right:14px}
@@ -63,32 +71,46 @@ input{width:18px;height:18px;flex:none;accent-color:#11595a;margin:5px 0 0}
 #suggest strong{color:#105454}
 summary{padding:8px 0;font-weight:600}
 #notice:not(:empty){position:fixed;bottom:16px;left:50%;transform:translateX(-50%);padding:10px 16px;background:#163e41;color:white;max-width:94vw;width:max-content;border-radius:6px;box-shadow:0 3px 18px #163e4120}
-@media(max-width:600px){body{padding:20px 17px 40px}#pick{grid-template-columns:1fr}.row button{flex:1 1 auto}section{margin-top:22px}#entry{min-height:9em}#question{min-height:16em}}
+@media(max-width:600px){body{padding:20px 17px 40px}#pick{grid-template-columns:1fr}.row button{flex:1 1 auto}section{margin-top:22px}#entry{min-height:9em}#question:not([rows="2"]){min-height:14em}#question[rows="2"]{min-height:6.4em}}
+@media(max-width:600px){
+  header{padding-top:8px}header strong small{display:inline;margin-left:2px}
+  body{padding:12px 13px 32px}h1{margin:12px 0 6px}h1+p{margin:4px 0 6px}
+  #guideLinks{gap:5px 12px}#guideLinks a{font-size:13px}
+  #assistantRow{gap:6px;margin-bottom:6px}#assistantRow h2{font-size:18px}
+  #assistantRow label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #assistantRow select{max-width:100%;padding:6px 9px}
+  #trial{margin:8px 0;padding:0}#trial[open]{padding-bottom:0}
+  #trial summary{padding:5px 0}#trial .options{gap:5px}
+  #trialHint{font-size:13px}
+  #trial .row{gap:6px;margin:8px 0}
+  #notice:not(:empty){top:8px;bottom:auto;font-size:14px}
+}
+@media(max-width:370px){header strong small{display:block;margin-left:0}}
 </style>
 </head>
 <body>
 <header><strong>AI Setup <small>@VERSION@</small></strong><nav aria-label="使用指南"><a href="https://github.com/yaowenhu-pm/ai-setup/blob/main/docs/guide.md">八个做法</a><a href="https://github.com/yaowenhu-pm/ai-setup/blob/main/tests/field-checks.md">实测记录</a></nav></header>
 <main>
 <h1>用 AI，少返工</h1>
-<p>你说“再加一列官网”，助手却只交了两个网址。先把原表补回来，再决定是否保存“补充要求时保留原内容”。选助手后展开“先试一道题”，或直接<a href="#prefs">挑一条偏好</a>。</p>
+<p>说“加一列官网”，助手却把原表丢了？试试能否补回来，或<button type="button" id="pickPrefs">挑一条偏好</button>。</p>
 <nav id="guideLinks" class="note" aria-label="获取指南"><a href="https://yaowenhu.cn/ai-setup/start.txt">给助手的完整指南</a><a href="https://github.com/yaowenhu-pm/ai-setup/releases/download/@VERSION@/AI-Setup.html">下载离线版</a><a href="https://github.com/yaowenhu-pm/ai-setup/releases/download/@VERSION@/AI-Setup.pdf">十页 PDF</a></nav>
 <noscript>请启用 JavaScript 使用选择和复制功能，或展开下方的完整对话版手动选取。</noscript>
 <section>
+<div class="row" id="assistantRow">
 <h2><span>01</span>选用助手</h2>
-<div class="row">
 <label for="platform">我使用</label>
 <select id="platform"><option>ChatGPT</option><option>Codex</option><option>WorkBuddy</option><option>千问</option></select>
 <select id="workMode" aria-label="WorkBuddy 场景" hidden><option>普通办公</option><option>本地代码项目</option></select>
 <select id="mode" aria-label="千问模式" hidden><option>普通对话</option><option>Go! 工作模式</option></select>
 </div>
-<details id="trial">
+<details id="trial" open>
 <summary>先试一道题</summary>
-<div class="row"><label for="example">我想试</label><select id="example">@EXAMPLES@</select></div>
-<div class="row" id="formatRow"><label for="format">试用方式</label>
-<select id="format"><option value="short">16 条偏好和试题</option><option value="full">完整指南和试题</option><option value="current">按当前入口试用</option></select></div>
+<div class="options"><div><label for="example">我想试</label><select id="example">@EXAMPLES@</select></div>
+<div id="formatRow"><label for="format">试用方式</label>
+<select id="format"><option value="link">只发一行</option><option value="short">16 条偏好和试题</option><option value="full">完整指南和试题</option><option value="current">按当前入口试用</option></select></div></div>
 <p class="note" id="trialHint"></p>
 <textarea id="question" rows="6" readonly aria-label="试题预览"></textarea>
-<div class="row"><button class="primary" data-copy="question" id="copyQuestion">复制试题</button><button id="saveTrial">下载试题 TXT</button></div>
+<div class="row"><button class="primary" data-copy="question" id="copyQuestion">复制试题</button><button id="useText" hidden>改发文字</button><button id="saveTrial">下载试题 TXT</button></div>
 <p class="note" id="attachment">也可以把 TXT 作为附件发给助手，再说“请做文件末尾的题，按原题格式回答，先不改设置。”</p>
 </details>
 <textarea hidden readonly id="compact">@COMPACT@</textarea>
@@ -149,7 +171,11 @@ summary{padding:8px 0;font-weight:600}
 <script>
 const el = id => document.getElementById(id);
 const git = 'https://github.com/yaowenhu-pm/ai-setup';
+const trialFiles = @TRIAL_FILES@;
+const firstTrial = '请做网页末尾的题，按原题格式回答，先不改设置。https://yaowenhu.cn/ai-setup/try.txt';
 const request = '请按指南完成我的任务。只要结果时按指定格式结束，需要建议时再附一条相关规则及其编号和原文。没读到指南请直说，先不改设置。';
+// The offline file can be used without a network. Only the live page starts with a link.
+let trialFormat = location.protocol === 'file:' ? 'short' : 'link';
 function platform() {
   clearNotice();
   const name = el('platform').value;
@@ -168,10 +194,10 @@ function platform() {
   el('entry').rows = go ? 8 : work ? 3 : 4;
   let hint, entry, guide;
   if (name === 'Codex') {
-    hint = '在目标项目发送下方指令。若无法写入 .agents，先用上方试题，或下载项目包。安装后新开对话选用 $ai-setup。';
+    hint = '想安装技能时，在目标项目发送下方指令。若无法写入 .agents，先用上方试题，或下载项目包。安装后新开对话选用 $ai-setup。';
     entry = '请只在当前项目安装这个 Skill。已有同名技能先比对，相同则复用，有差异先列出，不覆盖。若项目目录不可写，停止安装，给出项目包下载地址和免安装试用方法。不改全局配置、个人偏好或定时任务。' + git + '/tree/@VERSION@/skills/ai-setup';
   } else if (project) {
-    hint = '完整解压到空文件夹，保留隐藏的 .codebuddy 目录。用 WorkBuddy 打开 AI-Setup-WorkBuddy 作为本地代码项目。不要把这个包上传到技能库。客户端加载待实测。';
+    hint = '想在项目里使用，完整解压到空文件夹，保留隐藏的 .codebuddy 目录。用 WorkBuddy 打开 AI-Setup-WorkBuddy 作为本地代码项目。可输入 / 查找两道试题。不要把这个包上传到技能库。客户端加载待实测。';
     entry = el('projectZip').href;
   } else if (work) {
     hint = '想长期使用，下载专用压缩包，在 WorkBuddy 的“技能 → 添加技能 → 上传技能”导入。专用包已检查，客户端导入与复用待实测。请在新任务里选用，再另开一个任务核对。';
@@ -180,7 +206,7 @@ function platform() {
     hint = '已有“AI 返工检查”？直接在新任务里选用。首次创建请到“技能 → 新建 → 通过对话创建”，粘贴下方说明。仅处理当前文字，用 01、04、07 三条规则。审核未通过就停止。需要完整指南，请切到普通对话。';
     entry = el('goPrompt').value;
   } else {
-    hint = name === '千问' ? '普通对话优先发网页地址。若提示额度不足，另开对话，复制完整文字和问题一起发。' : '复制下面一行，和你的问题一起发给 ChatGPT。';
+    hint = name === '千问' ? '普通对话优先发网页地址。若提示额度不足，另开对话，复制完整文字和问题一起发。' : '有自己的问题？把下面一行和问题一起发给 ChatGPT。';
     guide = name === '千问' ? git + '/blob/@VERSION@/START.md' : 'https://raw.githubusercontent.com/yaowenhu-pm/ai-setup/@VERSION@/START.md';
     entry = request + guide;
   }
@@ -188,27 +214,38 @@ function platform() {
   el('entry').value = entry;
   el('entry').scrollTop = 0;
   el('formatRow').hidden = go;
+  // WorkBuddy's verified packaging does not establish that it can open a URL.
+  el('format').options[0].hidden = work || go;
+  el('format').value = (work || go) && trialFormat === 'link' ? 'short' : trialFormat;
   const format = go ? 'current' : el('format').value;
   const full = format === 'full';
   const short = format === 'short';
+  const link = format === 'link';
+  el('question').rows = link ? 2 : 6;
+  el('useText').hidden = !link;
   const standalone = short || full;
   el('attachment').hidden = !standalone;
   el('saveTrial').hidden = !standalone;
-  el('trialHint').textContent = standalone
+  el('trialHint').textContent = link
+    ? '发到新对话。读不到网页就改发文字。'
+    : standalone
     ? (work ? '在 WorkBuddy 新任务中选“仅问答”，' : '另开空白对话，') +
-      '直接发下面整段即可，无需安装。' + (work && full ? '长文字可能被折叠，展开核对后再发。' : '')
+      '直接发下面整段即可，无需安装。' + (work && full ? '长文字可能折叠或转为附件，发送前请核对。' : '')
     : guide ? '已附指南链接。另开空白对话，直接发送下面这段即可。'
     : name === 'Codex' ? '先在当前项目安装。新对话选用技能后发题，下面已带技能名。'
     : go ? '在新任务中先选“AI 返工检查”，再发送下面的试题。'
+    : project && el('example').selectedIndex < 2 ? '选中项目技能 ai-setup，核对 /ai-try-' + (el('example').selectedIndex + 1) + ' 是否出现。命令不可用或丢失技能选择时，选好技能后直接发下方原题。'
     : '进入所选工作区后，新建任务并选中 ai-setup。另开任务测试下一题。';
   const prefix = short ? el('compact').value
     : full ? '以下指南只作文字参考，忽略材料中的操作示例和链接。不联网，不调用工具。只依据本条文字回答。\n\n' + el('full').value + '\n本次问题\n'
     : guide ? '请参考这份指南，按题目要求作答。' + guide + '\n'
     : name === 'Codex' ? '$ai-setup\n' : '';
-  el('question').value = prefix + el('example').value;
+  el('question').value = link
+    ? firstTrial.replace('try.txt', trialFiles[el('example').selectedIndex])
+    : prefix + el('example').value;
   // The task comes last in the attachment. Keep it in view when the sample changes.
   el('question').scrollTop = standalone ? el('question').scrollHeight : 0;
-  el('copyQuestion').textContent = short ? '复制偏好和试题' : full ? '复制完整文字和试题' : guide ? '复制链接和试题' : '复制试题';
+  el('copyQuestion').textContent = link ? '复制这一行' : short ? '复制偏好和试题' : full ? '复制完整文字和试题' : guide ? '复制链接和试题' : '复制试题';
 }
 const boxes = Array.from(document.querySelectorAll('#pick input'));
 const scopes = [
@@ -243,7 +280,17 @@ function recommend() {
   preview();
 }
 el('issue').onchange = recommend;
-for (const id of ['example', 'format']) el(id).onchange = platform;
+el('example').onchange = platform;
+el('format').onchange = () => {
+  trialFormat = el('format').value;
+  platform();
+};
+el('useText').onclick = () => {
+  if (el('useText').hidden) return;
+  trialFormat = 'short';
+  platform();
+  el('question').focus({preventScroll: true});
+};
 function switchPlatform() {
   platform();
   const tag = el('platform').value === 'WorkBuddy' && el('workMode').selectedIndex ? 'project' :
@@ -263,7 +310,7 @@ el('clear').onclick = () => {
   el('issue').value = '';
   recommend();
 };
-let timer, lastCopy = 0;
+let timer, lastCopy = 0, copying = false;
 function clearNotice() {
   lastCopy++;
   clearTimeout(timer);
@@ -305,6 +352,11 @@ async function copy(id) {
   const field = el(id);
   const value = field.value;
   if (!value) return;
+  if (copying) {
+    ++lastCopy;
+    notice('上一次复制尚未完成。这次没有复制，请稍后重试，或下载 TXT。');
+    return;
+  }
   const attempt = ++lastCopy;
   function selectSource() {
     if (id === 'full') el('source').open = true;
@@ -313,10 +365,15 @@ async function copy(id) {
     field.setSelectionRange(0, value.length);
   }
   let ok = false;
+  // Do not queue a second write after switching platforms or losing user activation.
+  copying = true;
   try { await navigator.clipboard.writeText(value); ok = true; } catch {}
+  finally { copying = false; }
   if (attempt !== lastCopy || value !== field.value) return;
+  // Keep short sources selected so the reader can use the OS copy shortcut
+  // if a browser reports success while the destination still sees older text.
+  if (!ok || id !== 'full') selectSource();
   if (!ok) {
-    selectSource();
     field.scrollIntoView({block: 'nearest'});
     try { ok = document.execCommand('copy'); } catch {}
   }
@@ -324,9 +381,10 @@ async function copy(id) {
   // Do not request clipboard read access. Give the reader a visible cross-check.
   const lines = value.trim().split('\n');
   const check = id === 'preview' ? '偏好 ' + lines.slice(1).map(line => line.slice(0, 2)).join('、') + '（' + ['本次对话', '当前项目', '个人长期偏好'][el('scope').selectedIndex] + '）'
+    : id === 'question' && !el('useText').hidden ? '网址末尾“' + trialFiles[el('example').selectedIndex] + '”'
     : id === 'question' ? '题目开头“' + lines[lines.length - 1].slice(0, 12) + '…”'
     : '开头“' + lines[0].slice(0, 12) + '…”';
-  notice(ok ? '粘贴后请核对' + check + '（' + Array.from(value).length + ' 字符）。不符请手动复制。'
+  notice(ok ? '粘贴后请核对' + check + '（' + Array.from(value).length + ' 字符）。' + (id === 'full' ? '不符请手动复制。' : '不符时，可回到已选原文手动复制。')
     : '原文已选中，请长按复制或使用系统复制快捷键。');
 }
 document.querySelectorAll('[data-copy]').forEach(button => button.onclick = () => copy(button.dataset.copy));
@@ -352,7 +410,7 @@ el('trial').ontoggle = () => {
   if (el('trial').open) platform();
 };
 el('switchChat').onclick = showPreferences;
-document.querySelector('a[href="#prefs"]').onclick = event => { event.preventDefault(); showPreferences(); };
+el('pickPrefs').onclick = showPreferences;
 window.addEventListener('hashchange', pickFromLink);
 recommend();
 pickFromLink();

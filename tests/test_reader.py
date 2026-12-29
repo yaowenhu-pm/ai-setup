@@ -153,6 +153,15 @@ class Reader(unittest.TestCase):
         self.assertNotIn("localStorage", html)
         self.assertNotIn("sessionStorage", html)
 
+    def test_first_use_matches_published_prompt(self):
+        page = self.build()
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        first = next(line[2:] for line in readme.splitlines() if line.startswith("> 请做网页末尾"))
+        self.assertIn(first, page)
+        self.assertIn('id="trial" open', page)
+        self.assertNotIn('href="#prefs"', page)
+        self.assertNotRegex(page, r"navigator\.clipboard\.read")
+
     def test_reject_misnumbered_rules(self):
         self.rules.write_text(self.rules.read_text(encoding="utf-8").replace(
             "01. **", "02. **"), encoding="utf-8")

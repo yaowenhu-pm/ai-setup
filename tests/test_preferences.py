@@ -1,4 +1,5 @@
 import os
+from codecs import BOM_UTF8, BOM_UTF16_LE
 from pathlib import Path
 import re
 import subprocess
@@ -17,13 +18,15 @@ class Preferences(unittest.TestCase):
         self.root = Path(directory.name)
         self.path = self.root / "AGENTS.md"
 
-    def cli(self, *args, expected=0, **env):
+    def cli(self, *args, expected=0, error=None, **env):
         result = subprocess.run(
             [sys.executable, "-B", str(TOOL), *args], cwd=self.root,
             capture_output=True, encoding="utf-8",
             env=dict(os.environ, CODEX_HOME=str(self.root / "codex-home"), **env),
         )
         self.assertEqual(result.returncode, expected, result.stderr or result.stdout)
+        if error is not None:
+            self.assertIn(error, result.stderr)
         return result.stdout
 
     def change(self, action, ids=None, expected=0, token=None):
@@ -117,6 +120,74 @@ class Preferences(unittest.TestCase):
                 self.assertEqual(self.path.read_bytes(), original)
                 if os.name != "nt":
                     self.assertEqual(self.path.stat().st_mode & 0o777, 0o640)
+
+    def test_refuse_mixed_encoding_on_first_write(self):
+        # Preview, apply and verify used to succeed despite a UTF-8 block in a
+        # UTF-16 or GBK file. BOM-less UTF-16 can even decode as UTF-8 with NULs.
+        for original in (BOM_UTF16_LE + "保留原规则\r\n".encode("utf-16le"),
+                         "保留原规则\r\n".encode("gbk"),
+                         "Existing rules\r\n".encode("utf-16le")):
+            self.path.write_bytes(original)
+            for action in ("preview", "apply", "verify"):
+                with self.subTest(original=original, action=action):
+                    self.cli(action, "--target", self.path, "--ids", "01,04",
+                             expected=2, error="UTF-8")
+                    self.assertEqual(self.path.read_bytes(), original)
+
+    def test_legacy_mixed_encoding_only_allows_reviewed_removal(self):
+        # Recreate v1.4.0 by attaching an intact block to the original bytes.
+        # A file ending in UTF-16LE LF has a final NUL, so v1.4.0 added a separator.
+        for original, seed in ((BOM_UTF16_LE + "项目\r\n".encode("utf-16le"), b"old"),
+                               ("保留原规则\r\n".encode("gbk"), b"old\r\n"),
+                               ("Text\r\n".encode("utf-16le"), b"old")):
+            with self.subTest(original=original):
+                self.path.write_bytes(seed)
+                self.change("apply", "01")
+                legacy = original + self.path.read_bytes()[len(seed):]
+                self.path.write_bytes(legacy)
+                for action in ("preview", "apply", "verify"):
+                    self.cli(action, "--target", self.path, "--ids", "01",
+                             expected=2, error="UTF-8")
+                    self.assertEqual(self.path.read_bytes(), legacy)
+                self.change("remove", expected=2)
+                self.assertEqual(self.path.read_bytes(), legacy)
+                token = self.preview_token()
+                edited = legacy.replace(b"01.", b"02.")
+                self.path.write_bytes(edited)
+                self.change("remove", token=token, expected=2)
+                self.assertEqual(self.path.read_bytes(), edited)
+                self.path.write_bytes(legacy)
+                self.change("remove", token=token)
+                self.assertEqual(self.path.read_bytes(), original)
+
+    def test_legacy_removal_never_guesses_separator_encoding(self):
+        # Joining UTF-16LE text with a single ASCII LF leaves an odd number of bytes.
+        self.path.write_bytes(b"seed")
+        self.change("apply", "01")
+        block = self.path.read_bytes()[len(b"seed"):]
+        legacy = BOM_UTF16_LE + "首行\r\n".encode("utf-16le") + block
+        self.path.write_bytes(legacy)
+        token = self.preview_token()
+        edited = legacy + "尾行\r\n".encode("utf-16le")
+        self.path.write_bytes(edited)
+        for args in (("preview", "--remove"), ("remove", "--expect", token)):
+            self.cli(*args, "--target", self.path, expected=2, error="换行编码")
+            self.assertEqual(self.path.read_bytes(), edited)
+
+    def test_editor_adds_utf8_bom_before_first_marker(self):
+        for newline in (b"\n", b"\r\n"):
+            with self.subTest(newline=newline):
+                self.path.unlink(missing_ok=True)
+                self.change("apply", "01")
+                block = self.path.read_bytes().replace(b"\n", newline)
+                later = "追加规则".encode() + newline
+                self.path.write_bytes(BOM_UTF8 + block + later)
+                self.change("verify", "01")
+                self.change("apply", "04", token=self.preview_token("04"))
+                self.change("verify", "04")
+                self.assertTrue(self.path.read_bytes().startswith(BOM_UTF8 + b"<!--"))
+                self.change("remove", token=self.preview_token())
+                self.assertEqual(self.path.read_bytes(), BOM_UTF8 + later)
 
     def test_user_additions_survive(self):
         self.change("apply", "01")
