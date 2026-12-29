@@ -96,7 +96,7 @@ const comparison = (() => {
       el('preview').value = '';
       el('taskHelp').textContent = '请先脱敏。做事必需的事实写在问题里，例如设备用哪种按键。下面的验收标准不会发给助手。';
       el('compareHeading').focus({preventScroll: true});
-      el('compareTop').scrollIntoView({block: 'start'});
+      el('pageHeader').scrollIntoView({block: 'start'});
     }
     el('standardNote').value = '';
     if (!open) refresh();

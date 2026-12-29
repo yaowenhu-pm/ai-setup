@@ -566,7 +566,9 @@ async function testComparison() {
   visit('task');
   el('clear').onclick();
   choose('issue', '04');
+  el('pageHeader').scrolled = false;
   visit('compare');
+  assert(el('pageHeader').scrolled);
   assert(el('normalTop').hidden && !el('compareTop').hidden && !el('compareBody').hidden);
   assert.equal(el('compareRule').value, '04');
   empty();

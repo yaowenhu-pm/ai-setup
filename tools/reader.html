@@ -111,7 +111,8 @@ summary{padding:8px 0;font-weight:600}
 }
 @media(max-width:370px){header strong small{display:block;margin-left:0}}
 #compareLink{font-weight:650}
-#compareTop,#normalTop{scroll-margin-top:16px}
+#pageHeader{scroll-margin-top:36px}
+#compareHeading:focus-visible{outline:none}
 #compareTop>.row{justify-content:space-between;gap:6px}
 #compareTop h1{margin:2px 0}
 #compareTop h2,#compareBody h2{margin:0 0 6px}
@@ -146,7 +147,7 @@ summary{padding:8px 0;font-weight:600}
 </style>
 </head>
 <body>
-<header><strong>AI Setup <small>@VERSION@</small></strong><nav aria-label="使用指南"><a href="https://github.com/yaowenhu-pm/ai-setup/blob/main/docs/guide.md">八个做法</a><a href="https://github.com/yaowenhu-pm/ai-setup/blob/main/tests/field-checks.md">实测记录</a></nav></header>
+<header id="pageHeader"><strong>AI Setup <small>@VERSION@</small></strong><nav aria-label="使用指南"><a href="https://github.com/yaowenhu-pm/ai-setup/blob/main/docs/guide.md">八个做法</a><a href="https://github.com/yaowenhu-pm/ai-setup/blob/main/tests/field-checks.md">实测记录</a></nav></header>
 <main>
 <div id="normalTop">
 <h1>用 AI，少返工</h1>
@@ -714,7 +715,7 @@ function pickFromLink() {
   if (tag === '#check') showTally();
   if (tag === '#home') {
     switchPlatform();
-    el('normalTop').scrollIntoView({block: 'start'});
+    el('pageHeader').scrollIntoView({block: 'start'});
   }
 }
 function chooseContent(mode) {
