@@ -6,7 +6,7 @@ AI Setup 从你正在做的一件事开始。它帮你找出哪些要求值得�
 
 # 第一次使用
 
-**选一个入口。** [分平台使用方法](platforms.md)给出了 Codex、ChatGPT、WorkBuddy 和千问的最短操作。网络不便时，下载[离线选择页](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup.html)，只选自己需要的规则。
+**[直接在线试用](https://yaowenhu.cn/ai-setup/)**　 [分平台使用方法](platforms.md)给出了 Codex、ChatGPT、WorkBuddy 和千问的最短操作。网络不便时，下载[离线选择页](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup.html)，只选自己需要的规则。
 
 把[项目首页](https://github.com/yaowenhu-pm/ai-setup#一句话开始)的一行用法发给助手。先让它处理你给出的任务，再附一条适用规则。有现成任务，就拿这件事试。暂时没有合适的例子，也可以从下面这个场景开始。想让它参考近期对话或既有设置时，由你选择查看范围。
 

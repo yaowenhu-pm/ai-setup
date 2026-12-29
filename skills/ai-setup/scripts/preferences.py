@@ -102,18 +102,30 @@ def save(path, original, updated):
             temp.unlink(missing_ok=True)
 
 
+def preview_token(path, body, desired):
+    # Bind the reviewed change to this project, without recording unrelated instructions.
+    target = os.fsencode(os.path.normcase(path.resolve()))
+    return hashlib.sha256(b"\0".join((target, body, desired))).hexdigest()
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("action", choices=["preview", "apply", "verify", "remove", "export"])
     parser.add_argument("--target", type=Path, help="项目中的 AGENTS.md 路径")
     parser.add_argument("--ids", help="完整目标编号集，例如 01,04")
+    parser.add_argument("--remove", action="store_true", help="配合 preview 预览整段撤销")
+    parser.add_argument("--expect", help="核对 preview 输出的标记后再更改或撤销")
     args = parser.parse_args()
     action, path = args.action, args.target
     if (path is None) != (action == "export"):
         parser.error("export 不接受 --target，其余操作须指定 --target")
+    if args.remove and (action != "preview" or args.ids is not None):
+        parser.error("--remove 只用于 preview 且不能同时指定 --ids")
+    if args.expect is not None and action not in ("apply", "remove"):
+        parser.error("--expect 只用于 apply 或 remove")
     if action == "remove" and args.ids is not None:
         parser.error("remove 撤销整个托管区。只保留部分条目请用 apply 并指定保留的编号")
-    if args.ids is None and action not in ("remove", "verify"):
+    if args.ids is None and not args.remove and action not in ("remove", "verify"):
         parser.error("请用 --ids 指定全部希望保留的编号")
     selected = select(args.ids) if args.ids is not None else None
     if action == "export":
@@ -136,6 +148,12 @@ def main():
             body.decode().splitlines(True), desired.decode().splitlines(True),
             fromfile="现有托管区", tofile="拟写入托管区", n=max(len(body), len(desired))
         ))
+        print("--expect", preview_token(path, body, desired))
+    elif body and args.expect is None:
+        plan = "--remove" if action == "remove" else f"--ids {args.ids}"
+        raise ValueError(f"已有托管区，请对同一目标执行 preview {plan}，核对后带上 --expect。文件未修改")
+    elif args.expect is not None and args.expect != preview_token(path, body, desired):
+        raise ValueError("预览标记不匹配。请重新预览，核对项目、现有偏好和拟改内容。文件未修改")
     elif action == "remove":
         # A separator that we supplied now belongs between two user rules.
         if origin == b"joined" and before and after and not before.endswith(b"\n"):

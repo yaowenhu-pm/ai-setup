@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -25,9 +26,60 @@ class Preferences(unittest.TestCase):
         self.assertEqual(result.returncode, expected, result.stderr or result.stdout)
         return result.stdout
 
-    def change(self, action, ids=None, expected=0):
+    def change(self, action, ids=None, expected=0, token=None):
         extra = ["--ids", ids] if ids is not None else []
+        if token is not None:
+            extra += ["--expect", token]
         return self.cli(action, "--target", self.path, *extra, expected=expected)
+
+    def preview_token(self, ids=None, **env):
+        plan = ["--remove"] if ids is None else ["--ids", ids]
+        result = self.cli("preview", "--target", self.path, *plan, **env)
+        tokens = re.findall(r"^--expect ([0-9a-f]{64})$", result, re.M)
+        self.assertEqual(len(tokens), 1, result)
+        return tokens[0]
+
+    def test_unversioned_commands_cannot_overwrite_or_remove(self):
+        self.change("apply", "01,07")
+        original = self.path.read_bytes()
+        for action, ids in (("apply", "01,04"), ("remove", None)):
+            with self.subTest(action=action):
+                self.change(action, ids, expected=2)
+                self.assertEqual(self.path.read_bytes(), original)
+
+    def test_stale_preview_does_not_drop_another_sessions_rule(self):
+        # A previews 01,04. B adds 07. A must not silently discard B's work.
+        self.change("apply", "01")
+        stale = self.preview_token("01,04")
+        stale_removal = self.preview_token()
+        self.change("apply", "01,07", token=self.preview_token("01,07"))
+        original = self.path.read_bytes()
+        self.change("apply", "01,04", token=stale, expected=2)
+        self.change("remove", token=stale_removal, expected=2)
+        self.assertEqual(self.path.read_bytes(), original)
+        self.change("verify", "01,07")
+        self.change("apply", "01,04,07", token=self.preview_token("01,04,07"))
+        self.change("verify", "01,04,07")
+
+    def test_preview_is_specific_to_target_and_requested_change(self):
+        self.change("apply", "01")
+        original = self.path.read_bytes()
+        token = self.preview_token("01,04")
+        self.change("apply", "04", token=token, expected=2)
+        self.change("remove", token=token, expected=2)
+        other = self.root / "second" / "AGENTS.md"
+        other.parent.mkdir()
+        other.write_bytes(original)
+        self.cli("apply", "--target", other, "--ids", "01,04", "--expect", token, expected=2)
+        self.assertEqual(other.read_bytes(), original)
+        self.assertEqual(self.path.read_bytes(), original)
+        self.change("apply", "04,01", token=token)
+        self.change("apply", "01,04", token=token)  # Retry after success.
+        remove = self.preview_token()
+        self.change("remove", token=remove)
+        self.change("remove", token=remove)
+        self.change("apply", "01,04", token=token, expected=2)
+        self.assertFalse(self.path.exists())
 
     def test_export_preview_and_fresh_install(self):
         text = self.cli("export", "--ids", "04,01")
@@ -37,7 +89,7 @@ class Preferences(unittest.TestCase):
         self.assertIn("保留需求", self.change("preview", "04"))
         self.change("verify", expected=1)
         self.assertEqual(list(self.root.iterdir()), [])
-        self.change("apply", "04,01")
+        self.change("apply", "04,01", token=self.preview_token("01,04"))
         self.assertIn(text.encode(), self.path.read_bytes())
         self.change("verify", "01,04")
         self.change("verify", "04", expected=1)
@@ -45,7 +97,7 @@ class Preferences(unittest.TestCase):
         stat = self.path.stat()
         self.change("apply", "01,04")
         self.assertEqual(stat.st_ino, self.path.stat().st_ino)
-        self.change("remove")
+        self.change("remove", token=self.preview_token())
         self.change("remove")
         self.assertFalse(self.path.exists())
 
@@ -58,23 +110,27 @@ class Preferences(unittest.TestCase):
                 self.assertTrue(self.path.read_bytes().startswith(original))
                 if b"\r\n" in original:
                     self.assertNotIn(b"\n", self.path.read_bytes().replace(b"\r\n", b""))
-                self.change("apply", "16")
+                self.change("apply", "16", token=self.preview_token("16"))
                 self.change("verify", "16")
                 self.assertNotIn("独立判断", self.path.read_text(encoding="utf-8"))
-                self.change("remove")
+                self.change("remove", token=self.preview_token())
                 self.assertEqual(self.path.read_bytes(), original)
                 if os.name != "nt":
                     self.assertEqual(self.path.stat().st_mode & 0o777, 0o640)
 
     def test_user_additions_survive(self):
         self.change("apply", "01")
+        token = self.preview_token("04")
         self.path.write_bytes(b"other private text\n" + self.path.read_bytes() + b"after")
         diff = self.change("preview", "04")
         self.assertNotIn("other private text", diff)
         self.assertIn("-01.", diff)
         self.assertIn("+04.", diff)
-        self.change("apply", "04")
-        self.change("remove")
+        self.change("apply", "04", token=token)
+        deletion = self.cli("preview", "--remove", "--target", self.path)
+        self.assertNotIn("other private text", deletion)
+        self.assertIn("-04.", deletion)
+        self.change("remove", token=self.preview_token())
         self.assertEqual(self.path.read_bytes(), b"other private text\nafter")
 
     def test_removing_block_keeps_later_rules_on_separate_lines(self):
@@ -86,7 +142,7 @@ class Preferences(unittest.TestCase):
             self.change("apply", "01")
             with self.path.open("ab") as out:
                 out.write(appended)
-            self.change("remove")
+            self.change("remove", token=self.preview_token())
             self.assertEqual(self.path.read_bytes(), original + newline + appended)
 
     def test_checkout_converts_all_line_endings(self):
@@ -98,10 +154,11 @@ class Preferences(unittest.TestCase):
             converted = self.path.read_bytes().replace(old, new)
             self.path.write_bytes(converted)
             self.change("verify", "01,04")
+            token = self.preview_token()
             self.path.write_bytes(converted.replace(b"01.", b"02."))
-            self.change("remove", expected=2)
+            self.change("remove", token=token, expected=2)
             self.path.write_bytes(converted)
-            self.change("remove")
+            self.change("remove", token=token)
             self.assertEqual(self.path.read_bytes(), original.replace(old, new))
 
     def test_redirected_output_on_legacy_windows_code_page(self):
@@ -110,7 +167,7 @@ class Preferences(unittest.TestCase):
         self.assertIn("独立判断", self.cli("export", "--ids", "01", **env))
         self.cli("apply", "--target", self.path, "--ids", "01", **env)
         self.assertTrue(self.path.exists())
-        self.cli("remove", "--target", self.path, **env)
+        self.cli("remove", "--target", self.path, "--expect", self.preview_token(**env), **env)
         self.assertFalse(self.path.exists())
 
     def test_corrupt_or_duplicate_markers(self):
@@ -129,6 +186,11 @@ class Preferences(unittest.TestCase):
         for invalid in (None, "", "01,", "01,01", "x", "1", "99"):
             self.change("apply", invalid, expected=2)
         self.change("remove", "04", expected=2)
+        self.change("preview", expected=2)
+        self.cli("preview", "--target", self.path, "--ids", "01", "--remove", expected=2)
+        self.cli("apply", "--target", self.path, "--remove", expected=2)
+        self.change("apply", "01", token="bad", expected=2)
+        self.change("preview", "01", token="0" * 64, expected=2)
         self.cli("apply", "--target", "other.md", "--ids", "01", expected=2)
         self.assertEqual(list(self.root.iterdir()), [])
         (self.root / "codex-home").mkdir()

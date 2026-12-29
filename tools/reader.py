@@ -4,6 +4,9 @@ from pathlib import Path
 import re
 
 
+VERSION = "v1.3.0"
+
+
 def build_reader(root: Path, out: Path) -> None:
     def read(name):
         path = root.resolve() / name
@@ -34,8 +37,8 @@ def build_reader(root: Path, out: Path) -> None:
             f'<span><b>{number}　{escape(title)}</b><span>{escape(text)}</span></span></label>'
         )
     template = Path(__file__).with_name("reader.html").read_text(encoding="utf-8")
-    parts = {"GUIDE": escape(guide, quote=False), "RULES": "\n".join(labels),
+    parts = {"VERSION": VERSION, "GUIDE": escape(guide, quote=False), "RULES": "\n".join(labels),
              "QIANWEN": escape(prompts[0], quote=False), "EXAMPLES": examples}
-    page = re.sub(r"@(GUIDE|RULES|QIANWEN|EXAMPLES)@", lambda m: parts[m[1]], template)
+    page = re.sub(r"@(VERSION|GUIDE|RULES|QIANWEN|EXAMPLES)@", lambda m: parts[m[1]], template)
     out.mkdir(parents=True, exist_ok=True)
     (out / "AI-Setup.html").write_bytes(page.encode("utf-8"))

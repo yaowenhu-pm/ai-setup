@@ -18,17 +18,31 @@
 
 ## Codex 项目工具
 
-只处理用户指定项目的 AGENTS.md。使用 Python 3.9 及以上版本，脚本路径相对技能目录，目标用项目文件的绝对路径。先读目标文件和适用的上层规则。脚本不会识别文件外部的语义冲突，仍需人工或助手核对。已有管理区时，--ids 表示最终保留的完整编号集，新增一条要保留此前选择。定制措辞不要硬塞进编号管理区。
+只处理指定项目的 `AGENTS.md`。先读项目文件和适用的上层规则，核对语义冲突。在技能目录下使用 Python 3.9 及以上版本，目标用绝对路径。macOS 和 Linux 可用下面的命令。Windows 已安装 Python 启动器时，开头换成 `py -3`，目标示例为 `"C:\Projects\demo\AGENTS.md"`。
+
+**先预览。** `--ids` 表示最后要保留的全部编号。已有 01，想加 04，就写 `01,04`。只撤销一条时，填写剩余编号。自定义措辞请放在托管区外。
 
 ```sh
 python3 scripts/preferences.py preview --target "/path/to/project/AGENTS.md" --ids 01,04
-python3 scripts/preferences.py apply   --target "/path/to/project/AGENTS.md" --ids 01,04
-python3 scripts/preferences.py verify  --target "/path/to/project/AGENTS.md" --ids 01,04
 ```
 
-以上为 macOS 示例。Windows 已安装 Python 启动器时，命令开头用 `py -3`，目标示例为 `"C:\Projects\demo\AGENTS.md"`。先检查实际解释器和路径，再运行。
+**核对后写入。** 检查差异中以 `-` 开头的旧条目是否都应移除。确认后，把示例里的 `预览标记` 换成刚才输出末行 `--expect` 后的值。写入后核对文件，再开空白会话验证。
 
-只导出文本用 `python3 scripts/preferences.py export --ids 01,04`。撤销本工具的整段规则用 `python3 scripts/preferences.py remove --target "/path/to/project/AGENTS.md"`。只撤一条时，用剩余编号重新预览和应用。遇到手动编辑冲突先停下，展示需要合并的差异。禁止强制覆盖。
+```sh
+python3 scripts/preferences.py apply --target "/path/to/project/AGENTS.md" --ids 01,04 --expect 预览标记
+python3 scripts/preferences.py verify --target "/path/to/project/AGENTS.md" --ids 01,04
+```
+
+**撤销整段。** 先看这次将移除哪些条目。确认后使用这次撤销预览的标记，保留托管区外的内容。
+
+```sh
+python3 scripts/preferences.py preview --remove --target "/path/to/project/AGENTS.md"
+python3 scripts/preferences.py remove --target "/path/to/project/AGENTS.md" --expect 撤销预览标记
+```
+
+首次写入可省略标记。已有托管区的实际修改和删除都需要相应标记。目标已经符合要求或已撤销时，工具报告“无变化”，不重写文件。仅导出文字可用 `python3 scripts/preferences.py export --ids 01,04`。
+
+**提示标记不匹配时，先检查差异。** 比如预览后另一个会话加了 07，旧命令会停止。若 07 也要保留，改用 `01,04,07` 重新预览并核对。禁止自动换标记重试。托管区被手动编辑时，保留现状，先核对需要合并的内容。
 
 ## 对话工具
 

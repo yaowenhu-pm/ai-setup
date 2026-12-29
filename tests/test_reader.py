@@ -62,7 +62,7 @@ class Reader(unittest.TestCase):
 
     def test_go_uses_only_the_three_scoped_rules(self):
         page = self.build()
-        block = re.search(r'<textarea [^>]*id="qianwen"[^>]*>(.*?)</textarea>', page, re.S)[1]
+        block = re.search(r'<textarea [^>]*id="goPrompt"[^>]*>(.*?)</textarea>', page, re.S)[1]
         prompt = unescape(block)
         self.assertEqual(prompt, self.qianwen.read_text(encoding="utf-8").split("```text\n")[1].split("\n```")[0])
         self.assertEqual(re.findall(r"^(\d{2}) ", prompt, re.M), ["01", "04", "07"])
@@ -74,7 +74,7 @@ class Reader(unittest.TestCase):
             self.assertIn(guard, prompt)
         self.assertNotIn("START.md", prompt)
         self.assertNotIn("保留原文中的 16 条编号", page)
-        self.assertIn("entry = el('qianwen').value", page)
+        self.assertIn("entry = el('goPrompt').value", page)
 
     def test_go_prompt_escaping_and_empty_source(self):
         self.qianwen.write_text("```text\n</textarea><script></script>@GUIDE@\n```", encoding="utf-8")
@@ -107,9 +107,21 @@ class Reader(unittest.TestCase):
     def test_distinct_workbuddy_links_and_version(self):
         page = self.build()
         release, = set(re.findall(r"v[0-9]+\.[0-9]+\.[0-9]+", page.split('<main>')[0]))
-        for key, file in (("download", "ai-setup-workbuddy.zip"), ("project", "AI-Setup-WorkBuddy-Project.zip")):
-            link, = re.findall(f'<a id="{key}" href="([^"]+)"', page)
+        for key, file in (("download", "ai-setup-workbuddy.zip"), ("projectZip", "AI-Setup-WorkBuddy-Project.zip")):
+            link, = re.findall(f'<a [^>]*id="{key}" href="([^"]+)"', page)
             self.assertEqual(link, f"https://github.com/yaowenhu-pm/ai-setup/releases/download/{release}/{file}")
+
+    def test_release_and_entry_links_match_docs(self):
+        html = self.build()
+        self.assertNotIn("@VERSION@", html)
+        for item in (html, (ROOT / "README.md").read_text(encoding="utf-8"),
+                     (ROOT / "docs/platforms.md").read_text(encoding="utf-8")):
+            self.assertIn("https://yaowenhu.cn/ai-setup/start.txt", item)
+            self.assertIn(reader.VERSION, item)
+            versions = set(re.findall(r"/(v[0-9]+[.][0-9]+[.][0-9]+)/", item))
+            self.assertEqual(versions, {reader.VERSION})
+        self.assertNotIn("localStorage", html)
+        self.assertNotIn("sessionStorage", html)
 
     def test_reject_misnumbered_rules(self):
         self.rules.write_text(self.rules.read_text(encoding="utf-8").replace(
