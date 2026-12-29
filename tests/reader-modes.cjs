@@ -237,7 +237,7 @@ async function testCopy() {
     assert.equal(written.split('\n').slice(1).join('\n'), id + ' ' + rule);
     assert(el('notice').textContent.includes('偏好 ' + id + '（'));
     assert.equal(written, el('preview').value);
-    await checkFile('savePrefs', 'AI-Setup-Preferences.txt', written);
+    await checkFile('savePrefs', 'AI-Setup-Personal-' + id + '.txt', written);
   }
   boxes[3].checked = true;
   el('pick').onchange({ target: boxes[3] });
@@ -285,8 +285,103 @@ async function testCopy() {
   assert.match(el('notice').textContent, /原文已选中/);
   console.log('Verified copy cross-check and manual fallback.');
 }
+async function testRealTask() {
+  // A fictional draft, deliberately including literal markup, a line break and an astral character.
+  const raw = '样本页 A-39\n</textarea><b>原字保留</b> 𠮷  ';
+  function type(s) {
+    el('taskInput').value = s;
+    el('taskInput').oninput();
+  }
+  el('clear').onclick();
+  choose('issue', '04');
+  choose('scope', '当前项目');
+  visit('task');
+  assert.equal(tag.hash, '#task');
+  assert(el('prefs').scrolled && !el('taskEditor').hidden);
+  assert.equal(el('scope').value, '本次对话');
+  const plain = el('preview').value;
+  type(' \n\t');
+  assert.equal(el('preview').value, plain);
+  type(raw);
+  const expected = el('preview').value;
+  assert(expected.endsWith('\n本次问题\n' + raw));
+  assert(expected.includes('04 ' + boxes[3].nextElementSibling.querySelector('span').textContent));
+  assert(!expected.includes('03 ') && !expected.includes(el('example').value));
+  assert.match(expected,/不联网、不调用工具、不改设置/);
+  let copied;
+  clipboard.writeText = async s => { copied = s; };
+  doc.execCommand = () => false;
+  for (const key of ['chatgpt', 'codex', 'workbuddy', 'project', 'qianwen']) {
+    visit(key);
+    assert.equal(tag.hash, '#' + key);
+    assert.equal(el('preview').value, expected);
+    await el('send').onclick();
+    assert.equal(copied, expected);
+    assert.match(el('notice').textContent,/偏好 04（含本次问题）/);
+    for (const id of ['question', 'full', 'goPrompt', 'entry', 'notice']) {
+      assert(!(el(id).value + el(id).textContent).includes('A-39'));
+    }
+    await checkFile('savePrefs', 'AI-Setup-Task-04.txt', expected);
+  }
+  copied = 'previous';
+  el('selectTrial').onclick();
+  assert.deepEqual(el('question').range, [0, el('question').value.length]);
+  el('selectPreview').onclick();
+  assert.deepEqual(el('preview').range, [0, expected.length]);
+  assert.match(el('notice').textContent, /尚未复制.*Command.*Ctrl/);
+  assert.equal(copied, 'previous');
+  for (const [scope, kind] of [['当前项目','Project'], ['个人长期偏好','Personal']]) {
+    choose('scope', scope);
+    assert(el('taskEditor').hidden && !el('draftNote').hidden);
+    await el('send').onclick();
+    assert(!copied.includes('A-39') && !copied.includes('本次问题'));
+    await checkFile('savePrefs', 'AI-Setup-' + kind + '-04.txt', copied);
+  }
+  el('myTask').onclick();
+  assert.equal(el('preview').value, expected);
+  visit('go');
+  assert.equal(el('preview').value, '');
+  assert(el('myTask').hidden && el('send').disabled && el('savePrefs').disabled);
+  const before = downloads.length;
+  el('savePrefs').onclick();
+  assert.equal(downloads.length, before);
+  visit('workbuddy');
+  choose('issue', '03');
+  assert.match(el('preview').value, /仅尝试且无有效结果不计部分完成.*统计周期与行动日期.*明细核对摘要数字.*全部应处理项逐一核对待办/);
+  choose('scope', '个人长期偏好');
+  assert.doesNotMatch(el('preview').value, /进度只算有效成果|统计周期与行动日期|核对摘要数字|A-39/);
+  choose('scope', '本次对话');
+  const baseLength = el('preview').value.length - raw.length;
+  type('甲'.repeat(3000 - baseLength));
+  assert(el('taskWarning').hidden);
+  type(el('taskInput').value + '乙');
+  assert(!el('taskWarning').hidden);
+  assert.equal(el('preview').value.length, 3001);
+  assert(el('preview').value.endsWith('乙'));
+  choose('issue','04');
+  assert.doesNotMatch(el('preview').value,/核对摘要数字/);
+  el('clearTask').onclick();
+  assert.equal(el('preview').value, plain);
+  await checkFile('savePrefs', 'AI-Setup-Chat-04.txt', plain);
+  type(raw);
+  el('clear').onclick();
+  assert.equal(el('preview').value, '');
+  assert(el('send').disabled && el('savePrefs').disabled);
+  choose('issue','04');
+  assert.equal(el('preview').value, expected);
+  listeners.pagehide();
+  assert.equal(el('taskInput').value, '');
+  assert.equal(el('preview').value, plain);
+  type(raw);
+  listeners.pageshow({ persisted: true });
+  assert.equal(el('taskInput').value, '');
+  assert.equal(el('preview').value, plain);
+  console.log('Verified private draft composition, five routes, both rule-only scopes, Go! isolation, TXT and page exit.');
+}
+
 (async () => {
   await testModes();
   testGo();
   await testCopy();
+  await testRealTask();
 })().catch(e => { console.error(e); process.exitCode = 1; });

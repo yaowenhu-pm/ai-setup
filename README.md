@@ -6,11 +6,13 @@
 
 ## 一句话开始
 
+**[用我的问题](https://yaowenhu.cn/ai-setup/#task)**　选一个常遇到的情况，在“本次对话”下填入脱敏原稿和要求，点“复制偏好和问题”，粘贴到助手。只发选中的规则和你的问题，不必让助手先读网页。适合改稿、核对表格和整理工作。要联网研究或操作软件时，留空问题，只取规则。
+
 **先发这一行**　把它发给能读网页的助手，看看它会怎样修复一张表。题目只用虚构数据，不要求你提供工作材料或安装技能。
 
 > 请做网页末尾的题，按原题格式回答，先不改设置。https://yaowenhu.cn/ai-setup/try.txt
 
-[首题](https://yaowenhu.cn/ai-setup/try.txt)已分别在 ChatGPT、千问和 Codex 测过一次。Codex 当时借助已连接的 Ego Lite 打开网页。若助手读不到网址，点试用页的“改发文字”，在新对话发整段，或[下载首题 TXT](https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.5.0/AI-Setup-Trial.txt)。
+[首题](https://yaowenhu.cn/ai-setup/try.txt)已分别在 ChatGPT、千问和 Codex 测过一次。Codex 当时借助已连接的 Ego Lite 打开网页。若助手读不到网址，点试用页的“改发文字”，在新对话发整段，或[下载首题 TXT](https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.6.0/AI-Setup-Trial.txt)。
 
 **有自己的问题**　把下面一行和自己的任务一起发。只有链接时，可以先请助手演示一个例子。部分助手只会概括网页，链接本身不授权安装、修改设置或读取私人资料。
 
@@ -27,19 +29,19 @@
 **用 Codex**　在目标项目发送下面一行。如果项目限制写入，先用试题体验。确认安装后在新对话中输入 `$ai-setup`，说一件你想改进的事。
 
 ```text
-请只在当前项目安装这个 Skill。已有同名技能先比对，相同则复用，有差异先列出，不覆盖。若项目目录不可写，停止安装，给出项目包下载地址和免安装试用方法。不改全局配置、个人偏好或定时任务。https://github.com/yaowenhu-pm/ai-setup/tree/v1.5.0/skills/ai-setup
+请只在当前项目安装这个 Skill。已有同名技能先比对，相同则复用，有差异先列出，不覆盖。若项目目录不可写，停止安装，给出项目包下载地址和免安装试用方法。不改全局配置、个人偏好或定时任务。https://github.com/yaowenhu-pm/ai-setup/tree/v1.6.0/skills/ai-setup
 ```
 
 **用 ChatGPT 或其他能读链接的助手**　复制这一行，然后给出一个真实例子。
 
 ```text
-请按指南完成我的任务。只要结果时按指定格式结束，需要建议时再附一条相关规则及其编号和原文。没读到指南请直说，先不改设置。https://raw.githubusercontent.com/yaowenhu-pm/ai-setup/v1.5.0/START.md
+请按指南完成我的任务。只要结果时按指定格式结束，需要建议时再附一条相关规则及其编号和原文。没读到指南请直说，先不改设置。https://raw.githubusercontent.com/yaowenhu-pm/ai-setup/v1.6.0/START.md
 ```
 
 **用千问普通对话**　把这一行和具体任务一起发出。若读取后提示额度不足，另开普通对话，直接粘贴[对话版正文](START.md)和问题。[查看两种方式的实测结果](tests/field-checks.md#网页原题复测)。
 
 ```text
-请按指南完成我的任务。只要结果时按指定格式结束，需要建议时再附一条相关规则及其编号和原文。没读到指南请直说，先不改设置。https://github.com/yaowenhu-pm/ai-setup/blob/v1.5.0/START.md
+请按指南完成我的任务。只要结果时按指定格式结束，需要建议时再附一条相关规则及其编号和原文。没读到指南请直说，先不改设置。https://github.com/yaowenhu-pm/ai-setup/blob/v1.6.0/START.md
 ```
 
 **用千问 Go!**　想反复检查文字时，按[三条规则版](docs/qianwen.md)创建个人技能。已有“AI 返工检查”，直接在“新任务 → 技能”中选用。它只处理你这次给出的文字，覆盖独立判断、保留需求、减少重复。

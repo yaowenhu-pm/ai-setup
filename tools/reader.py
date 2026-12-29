@@ -5,7 +5,7 @@ import json
 import re
 
 
-VERSION = "v1.5.0"
+VERSION = "v1.6.0"
 
 
 def build_reader(root: Path, out: Path, *, publish_site=False) -> str:
