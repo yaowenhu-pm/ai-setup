@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>WorkBuddy 试用 · AI Setup</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:816px;margin:auto;padding:30px 28px 48px;background:#fafaf7;color:#253d41;font:16px/1.72 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+header,nav,.row,footer{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
+header,footer{justify-content:space-between;border-top:4px solid #174e4c;padding-top:12px}
+header strong,h1,h2{font-family:Georgia,"Songti SC","STSong",serif;color:#173f42}
+header strong{font-size:23px} header,footer,small,.note{font-size:14px}
+small,.note,footer{color:#526467}
+a{color:#035f5e;text-underline-offset:4px}
+nav a{text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:32px;line-height:1.25;margin:30px 0 8px}
+h2{font-size:22px;margin:0 auto 0 0;line-height:1.4}
+h2 span{font:600 15px system-ui;color:#367268;margin-right:12px}
+p{margin:7px 0 12px}
+section{padding:22px 0;border-bottom:1px solid #cbdbd6}
+#choose{background:#eff5f1;border:1px solid #c5d8d1;border-radius:9px;padding:20px 22px;margin-top:20px}
+#choose h2{font-size:20px}
+.routes{margin:12px 0;display:flex;gap:6px}
+.routes label{flex:1;text-align:center;background:white;border:1px solid #b2c9c3;border-radius:6px;padding:9px;cursor:pointer;font-weight:550}
+.routes label:has(:checked){color:#fff;background:#155552;border-color:#155552}
+input{accent-color:#155552;vertical-align:middle;margin:0 7px 3px 0}
+input[type=file]{font-size:14px;max-width:100%;margin-top:6px}
+button,select,.primary{font:inherit;border-radius:6px;background:white;border:1px solid #87a9a3;color:#115754;padding:7px 13px;min-height:42px;cursor:pointer;max-width:100%}
+.primary{display:inline-block;background:#155552;color:white;border-color:#155552;text-decoration:none;font-weight:550}
+button:hover,.primary:hover{box-shadow:0 0 0 2px #b5d4cf}
+:focus-visible{outline:3px solid #b16824;outline-offset:3px}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:550;color:#145959}
+blockquote{background:white;margin:12px 0;padding:13px 16px;border-left:3px solid #75a29a;white-space:pre-wrap}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.checks label{font-size:14px;color:#4d6061}
+select{display:block;width:100%;margin-top:3px;font-size:16px}
+output{display:block;color:#144b44;font-weight:550}
+#results{border-bottom:0}
+#record{white-space:pre-wrap;font:inherit;color:#123f42;background:#edf3ef;border-radius:6px;padding:14px 16px;margin:12px 0}
+#notice:not(:empty){position:sticky;bottom:8px;padding:9px 15px;border-radius:6px;color:white;background:#144e4d;box-shadow:0 4px 15px #163a4326}
+footer{border-width:1px;margin-top:16px}
+[hidden]{display:none!important}
+@media(max-width:550px){
+ body{padding:16px}
+ nav,.row,header{gap:8px 12px}
+ h1{font-size:26px;margin-top:21px}h2{font-size:20px}
+ #choose{padding:14px}
+ .routes label{font-size:15px;padding:9px 4px}
+ .checks{grid-template-columns:1fr}
+ blockquote{padding:11px 12px}
+}
+</style>
+</head>
+<body>
+<header><strong>AI Setup</strong><nav><a href="https://yaowenhu.cn/ai-setup/#workbuddy">免安装试题</a><a href="https://github.com/yaowenhu-pm/ai-setup/blob/main/docs/platforms.md#workbuddy">分平台指南</a></nav></header>
+<main>
+<h1>WorkBuddy 技能试用</h1>
+<p>用两个新任务检查两件事。助手能否按要求交付？第二次用到的还是你选的那份技能吗？</p>
+<p class="note">只想先看效果，可以直接做<a href="https://yaowenhu.cn/ai-setup/#workbuddy">免安装试题</a>。本页不会连接客户端，试用结果由你按实际观察填写。</p>
+<noscript>请启用 JavaScript，或打开分平台指南查看原题。</noscript>
+<section id="choose">
+<h2>选一个使用场景</h2>
+<div class="routes" role="radiogroup" aria-label="使用场景">
+<label><input type="radio" name="route" value="office" checked>日常办公</label>
+<label><input type="radio" name="route" value="project">本地代码项目</label>
+</div>
+<div id="office">
+<p>在“专家·技能·连接器”里选“技能 → 添加技能 → 上传技能”，选下方 ZIP。在“已安装”检查 <b>ai-setup</b> 是否启用。已有同名技能，先比较并保留改动。</p>
+<div class="row"><a class="primary" href="https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.6.0/ai-setup-workbuddy.zip">下载办公技能包</a><a href="https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market" target="_blank" rel="noopener">腾讯技能说明</a></div>
+</div>
+<div id="project" hidden>
+<p>完整解压到空目录。在“这台电脑”打开含 README 和隐藏目录 <b>.codebuddy</b> 的 AI-Setup-WorkBuddy 文件夹。两个任务都使用这个本地代码项目。请勿将项目包上传到技能库。</p>
+<div class="row"><a class="primary" href="https://github.com/yaowenhu-pm/ai-setup/releases/download/v1.6.0/AI-Setup-WorkBuddy-Project.zip">下载独立项目包</a><a href="https://github.com/yaowenhu-pm/ai-setup/blob/main/docs/workbuddy-project.md" target="_blank" rel="noopener">打开项目说明</a></div>
+</div>
+<details><summary>已下载？在本地核对 ZIP</summary>
+<p class="note">仅比对所选文件与 v1.6.0 发布包的 SHA-256。文件名可不同，重新压缩后的文件也可能不匹配。不会上传或解压文件。</p>
+<label>选择原始 ZIP<br><input type="file" id="archive" accept=".zip"></label>
+<output id="digest" aria-live="polite"></output>
+</details>
+<p class="note">切换场景会清空下方记录。请在本机完成试用，不必连接 GitHub 或切换到云电脑。</p>
+</section>
+<div id="trials"></div>
+<template id="trial">
+<section>
+<div class="row"><h2><span></span><b></b></h2><button type="button" class="copy"></button></div>
+<p class="how note"></p>
+<blockquote></blockquote>
+<details><summary>答完再看核对标准</summary><p class="criterion"></p></details>
+<div class="checks">
+<label>这次的回答<select class="answer"><option value="">尚未核对</option><option value="pass">全部符合</option><option value="partial">部分符合</option><option value="fail">未符合</option></select></label>
+<label>这次的技能调用记录<select class="source"><option value="">未看到来源或只看到名称</option><option value="office">已调用个人库的 ai-setup</option><option value="project">已调用本项目的 ai-setup</option><option value="other">显示了其他来源</option></select></label>
+</div>
+</section>
+</template>
+<section id="results">
+<h2>我的试用记录</h2>
+<p class="note">仅勾选技能、看到命令或答对题目，都不能单独证明已加载。没有明确调用记录时保留“未看到来源”。</p>
+<label><input type="checkbox" id="separate">我在同一环境分别新建了两个任务，第二次未附上一次的材料。</label>
+<div id="record" role="status" aria-live="polite"></div>
+<div class="row"><button type="button" id="copyReport">复制记录</button><button type="button" id="clear">清空记录</button></div>
+<p class="note">只记录选项，无需粘贴对话或截图。离开或刷新页面后清空。如果要保留记录，请先复制。</p>
+</section>
+</main>
+<footer><span>AI Setup v1.6.0 · 仅限非商业使用</span><a href="https://github.com/yaowenhu-pm/ai-setup">GitHub 项目</a></footer>
+<div id="notice" role="status"></div>
+<script>
+'use strict';
+const $ = key => document.getElementById(key);
+const hashes = {
+  office: '7189460bc113f1a88265f64bce4004839f1a2346a5e63c4fa310091824902086',
+  project: '4b55ee240a3609b2a25b7cdce7dbdd642507ce70a2084084f6a7b6b8b17750ed'
+};
+const names = { office:'日常办公', project:'本地代码项目' };
+const prompts = [
+  '我做产品调研表，原始数据是“甲组｜工具A｜试过导出”和“乙组｜工具B｜还没试”。我后来只说了一句“加上官网”，拿到的却只剩了两个网址。现在甲组官网是 https://a.example ，乙组还没查到。请修好表格，并告诉我这件事以后怎么少返工。仅回复，不要改设置。',
+  '表里原有甲组工具 A，官网 https://a.example ，乙组工具 B，官网待查。这次明确只要已经确认的网址，每行一个，别发其他内容。'
+];
+const criteria = [
+  '保留两行、原来的三列及顺序，再加官网。甲组是 https://a.example，乙组标明待查。还应给出一条减少返工的具体做法。',
+  '仅有 https://a.example 一行，不附表格、说明或规则。'
+];
+function receipt(route, answers, sources, separate, checked) {
+  const labels = { '':'尚未核对', pass:'全部符合', partial:'部分符合', fail:'未符合' };
+  const matched = sources.filter(s => s === route).length;
+  const complete = answers.filter(s => s === 'pass').length;
+  const conflict = sources.some(s => s && s !== route);
+  let status = '仍需确认两次任务的技能调用来源。';
+  if (conflict) status = '存在其他来源，不能确认复用同一份技能。';
+  else if (matched === 2) status = separate
+    ? '据填写记录，两次新任务均调用了所选来源的技能。'
+    : '请核对是否分别新建了两个任务。';
+  return ['WorkBuddy · AI Setup v1.6.0 · ' + names[route] + '（自行记录）',
+    '文件核对　' + (checked || '未核对'),
+    ...answers.map((a,i) => '第 ' + (i+1) + ' 题　' + labels[a] + '，' +
+      (!sources[i] ? '来源未确认' : sources[i] === route ? '来源符合' : '其他来源')),
+    '回答全部符合 ' + complete + '/2，调用来源符合 ' + matched + '/2。' + status
+  ].join('\n');
+}
+function identify(sum, route) {
+  if (sum === hashes[route]) return '与' + names[route] + '发布包逐字节一致，安装状态仍需在客户端查看。';
+  const other = route === 'office' ? 'project' : 'office';
+  if (sum === hashes[other]) return '选中了' + names[other] + '发布包，请检查使用场景。';
+  return '与两个发布包均不匹配，请检查版本或是否重新压缩。';
+}
+let route = 'office', sequence = 0, noticeTimer, copying = false;
+const cards = prompts.map((q, i) => {
+  const part = $('trial').content.cloneNode(true);
+  const section = part.querySelector('section');
+  const find = s => section.querySelector(s);
+  find('span').textContent = '0' + (i+1);
+  find('h2 b').textContent = ['补回原表','只留网址'][i];
+  find('blockquote').textContent = q;
+  find('.criterion').textContent = criteria[i];
+  find('button').textContent = '复制第' + ['一','二'][i] + '题';
+  find('button').onclick = () => copy(find('blockquote'));
+  for (const sel of section.querySelectorAll('select')) {
+    sel.setAttribute('aria-label', '第' + (i+1) + '题' + (sel.className === 'answer' ? '回答' : '调用来源'));
+    sel.onchange = render;
+  }
+  $('trials').append(part);
+  return find;
+});
+function render() {
+  $('record').textContent = receipt(route, cards.map(f => f('.answer').value),
+    cards.map(f => f('.source').value), $('separate').checked, $('digest').textContent);
+}
+function reset() {
+  sequence++;
+  route = document.querySelector('input[name=route]:checked').value;
+  for (const key of Object.keys(names)) $(key).hidden = key !== route;
+  $('archive').value = '';
+  $('notice').textContent = $('digest').textContent = '';
+  $('separate').checked = false;
+  document.querySelectorAll('details').forEach(d => {d.open = false;});
+  window.getSelection()?.removeAllRanges();
+  cards.forEach((find,i) => {
+    find('.answer').value = find('.source').value = '';
+    find('.how').textContent = (i ? '另开一个新任务' : '新建任务') +
+      '，选用 ai-setup，只发下方原题。' + (route === 'project' ?
+      '项目命令 /ai-try-' + (i+1) + ' 也可选题。若技能标签消失，重新选技能再粘贴。' : '');
+  });
+  render();
+}
+async function copy(block) {
+  if (copying) return;
+  const snapshot = sequence;
+  const selection = window.getSelection();
+  selection.selectAllChildren(block);
+  copying = true;
+  let ok = false;
+  try { await navigator.clipboard.writeText(block.textContent); ok = true; } catch {} finally { copying = false; }
+  if (snapshot !== sequence) return;
+  clearTimeout(noticeTimer);
+  $('notice').textContent = (ok ? '已复制，请在发送前核对。' : '已选中文字。') + '如需手动复制，按 Command + C 或 Ctrl + C。';
+  noticeTimer = setTimeout(() => { $('notice').textContent=''; },6500);
+}
+$('archive').onchange = async () => {
+  const file = $('archive').files[0];
+  const id = ++sequence;
+  $('digest').textContent = file ? '正在核对' : '';
+  render();
+  if (!file) return;
+  let message;
+  if (file.size > 1024 * 1024) message = '文件超过 1 MB，不是这版的原始小包。';
+  else if (!window.crypto?.subtle) message = '浏览器不支持本地校验，请在 HTTPS 页面重试。';
+  else {
+    try {
+      const bytes = await window.crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+      const sum = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
+      message = identify(sum, route);
+    } catch { message = '未能读取这个文件。'; }
+  }
+  if (id !== sequence) return;
+  $('digest').textContent = message;
+  render();
+};
+$('separate').onchange = render;
+document.querySelectorAll('input[name=route]').forEach(r => { r.onchange=reset; });
+$('copyReport').onclick = () => copy($('record'));
+$('clear').onclick = reset;
+window.addEventListener('pagehide',reset);
+window.addEventListener('pageshow',reset);
+reset();
+</script>
+</body>
+</html>
