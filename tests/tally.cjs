@@ -64,3 +64,34 @@ for (const [text, message] of [
   ['1|A|已完成\n2|B|进行中', /^第 2 行.*状态/],
 ]) assert.throws(() => tally(text), error => message.test(error.message));
 console.log('Verified ticket, object and group totals, pending IDs, rounding and input validation.');
+
+// Exercise interleaved rows for two new customers and one existing customer.
+// Derive the expected state from all rows for a customer, independent of row order.
+const owners = ['A', 'B', 'A', 'C', 'A', 'B', 'B'];
+const statuses = ['已完成', '部分完成', '未完成'];
+function checkCounts(line, values) {
+  const actual = [...line.matchAll(/(?:共 |已完成 |部分完成 |未完成 )(\d+) /g)].map(m => Number(m[1]));
+  const counts = statuses.map((_, i) => values.filter(state => state === i).length);
+  assert.deepEqual(actual, [values.length, ...counts]);
+}
+for (let code = 0; code < 3 ** owners.length; code++) {
+  const states = owners.map((_, i) => Math.floor(code / 3 ** i) % 3);
+  const rows = owners.map((owner, i) =>
+    [i + 1, owner, statuses[states[i]], owner === 'C' ? '旧' : '新'].join('\t'));
+  const lines = tally(rows.join('\n')).split('\n');
+  const newCustomers = ['A', 'B'].map(owner => {
+    const own = states.filter((_, i) => owners[i] === owner);
+    if (own.every(state => state === 0)) return 0;
+    if (own.every(state => state === 2)) return 2;
+    return 1;
+  });
+  const oldCustomer = states[owners.indexOf('C')];
+  checkCounts(lines[0], states);
+  checkCounts(lines[1], [...newCustomers, oldCustomer]);
+  assert.ok(lines[2].startsWith('分组「新」') && lines[3].startsWith('分组「旧」'));
+  checkCounts(lines[2], newCustomers);
+  checkCounts(lines[3], [oldCustomer]);
+  const pendingIds = states.flatMap((state, i) => state === 0 ? [] : [i + 1]);
+  assert.equal(lines[4], pendingIds.length ? '未完事项编号 ' + pendingIds.join('、') : '全部事项已完成');
+}
+console.log('Verified all 2,187 combinations for seven tickets and three customers.');
