@@ -435,4 +435,5 @@ async function testTally() {
   await testCopy();
   await testRealTask();
   await testTally();
+  await require('./workbuddy-check.cjs')();
 })().catch(e => { console.error(e); process.exitCode = 1; });

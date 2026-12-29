@@ -10,6 +10,8 @@
 
 ## WorkBuddy
 
+**试用已下载的技能。** 打开[选包与复用检查](https://yaowenhu.cn/ai-setup/workbuddy/)，按日常办公或本地代码项目选一个入口。可在浏览器里核对原始 ZIP 是否与 v1.6.0 一致，不会上传文件。分别开两个新任务，每次只复制一题，根据回答和客户端显示的调用来源填写记录。看不到来源就保留未知。网页不读取客户端，选项由本人填写。若要保留记录，请在切换场景、刷新或离开前复制。
+
 **带自己的问题。** 在[用我的问题](https://yaowenhu.cn/ai-setup/#task)选情况、填脱敏问题。将预览文字发到“+ → 仅问答”。按照[腾讯任务栏说明](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Task-Bar)，超过 3000 字符的输入可能折叠。先核对末尾，必要时改用下载的任务 TXT。页面组合文字可离线使用，客户端仍待实测。
 
 [办公入口](https://yaowenhu.cn/ai-setup/#workbuddy) · [本地项目入口](https://yaowenhu.cn/ai-setup/#project)

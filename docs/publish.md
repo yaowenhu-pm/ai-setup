@@ -22,6 +22,10 @@
 
 发布后在未登录状态重新获取六个网页文件，与 dist/site 的同名文件逐字节核对。浏览器检查六个入口、四道试题、短版及全文下载、偏好导出和切回普通对话。选择页仅在链接中记录助手类型，检查分享链接不带个人选择。
 
+## WorkBuddy 试用页
+
+[选包与复用检查](https://yaowenhu.cn/ai-setup/workbuddy/)是单独维护的网页。源文件为 [workbuddy-check.html](workbuddy-check.html)，在 gh-pages 对应 `workbuddy/index.html`。更新首页时保留此目录。页面指向固定版本，须同时核对两个下载链接、版本标注与发布附件摘要。用 `node tests/workbuddy-check.cjs 版本附件目录` 核验正确包、拿错包、内容变更三种结果。应使用正式下载的 ZIP，重压后的字节可能不同。
+
 ## 回退
 
 如果网页不可用，仍可下载上一版离线页和对话版。需要回退时，从上一次验证通过的版本提取对应文件，回退首页时保留已经对外分享的试题地址，在 gh-pages 提交新的恢复记录，再次核对公开内容。项目偏好不是网页的一部分，按[项目工具说明](../skills/ai-setup/references/sync.md#codex-项目工具)独立管理。

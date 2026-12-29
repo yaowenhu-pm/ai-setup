@@ -31,6 +31,8 @@ AI Setup 服务于一个具体目标。用户完成一件值得做的工作，�
 
 ## 本轮结果与下一步
 
+**v1.6.0 补测**　[WorkBuddy 试用页](https://yaowenhu.cn/ai-setup/workbuddy/)将下载包、任务结果和技能来源分开。正式包已检验，客户端加载仍未确认。另用周报、工单、验收和提取编号四道题[对照直接问和加 03](../tests/case-timing.md)，两组首答各 8/8 可用。没有减少纠正次数的证据。后续先看真实返工样本，按任务区分准备材料、等待答案和人工修改所需时间。
+
 **v1.5.0**　[在线试用](https://yaowenhu.cn/ai-setup/)的四道题各有一行用法，网页读不到时切回原题文字。WorkBuddy 独立项目增加两条试题命令。Codex 偏好工具检查文件编码，保留旧版撤销路径。[复现与边界](../tests/field-checks.md#首次使用)
 
 **v1.4.0**　提供[一份可以直接发给助手的试题](https://yaowenhu.cn/ai-setup/try.txt)。普通入口可下载四道试题的短版或全文，偏好文字也可单独导出。Codex 无法安装时保留项目范围，WorkBuddy 补充[电脑仅问答与手机附件用法](platforms.md#workbuddy)。[新入口实测](../tests/field-checks.md#免安装试题)将文字、附件、安装和复用分别记录。

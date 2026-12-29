@@ -24,9 +24,9 @@
 
 **选用哪种方式**　[ChatGPT](https://yaowenhu.cn/ai-setup/#chatgpt) · [Codex](https://yaowenhu.cn/ai-setup/#codex) · [WorkBuddy 办公](https://yaowenhu.cn/ai-setup/#workbuddy) · [本地代码项目](https://yaowenhu.cn/ai-setup/#project) · [千问普通对话](https://yaowenhu.cn/ai-setup/#qianwen) · [千问 Go!](https://yaowenhu.cn/ai-setup/#go)
 
-只做一次简短任务，直接问就好。[16 次空白会话对照](tests/paired-trials.md)中，两组都不需要追问。经常漏项、需要复用偏好或担心改错已有设置时，再选下面的方式。
+只做一次简短任务，直接问就好。[四道数字题的 16 次首答](tests/case-timing.md)中，直接问和加 03 各 8 次都能交付。此前的[项目技能对照](tests/paired-trials.md)也没有观察到纠正次数减少。经常漏项、需要复用偏好或担心改错已有设置时，再选下面的方式。
 
-**用 WorkBuddy**　想先试一次，在电脑端选“仅问答”，或从手机端添加 TXT。日常办公下载[技能上传包](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/ai-setup-workbuddy.zip)，在“技能 → 添加技能 → 上传技能”导入。只想在本地代码项目试用，下载[独立项目包](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup-WorkBuddy-Project.zip)，解压后打开项目目录。本地项目内另有两条试题命令。输入斜杠查找 `/ai-try-1` 和 `/ai-try-2`。两种入口都无需先连 GitHub。已核对文件，命令和技能在客户端的实际行为待验证。[按场景选包](docs/platforms.md#workbuddy)
+**用 WorkBuddy**　[选包与复用检查](https://yaowenhu.cn/ai-setup/workbuddy/)可在本地核对 ZIP，再分别记录两次新任务的答题结果和调用来源。想先试一次，在电脑端选“仅问答”，或从手机端添加 TXT。日常办公下载[技能上传包](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/ai-setup-workbuddy.zip)，在“技能 → 添加技能 → 上传技能”导入。只想在本地代码项目试用，下载[独立项目包](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup-WorkBuddy-Project.zip)，解压后打开项目目录。本地项目内另有两条试题命令。输入斜杠查找 `/ai-try-1` 和 `/ai-try-2`。两种入口都无需先连 GitHub。已核对文件，命令和技能在客户端的实际行为待验证。[按场景选包](docs/platforms.md#workbuddy)
 
 **用 Codex**　在目标项目发送下面一行。如果项目限制写入，先用试题体验。确认安装后在新对话中输入 `$ai-setup`，说一件你想改进的事。
 
