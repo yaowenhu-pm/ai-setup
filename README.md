@@ -9,14 +9,22 @@
 **用 Codex**　复制这一行。安装后在新对话中输入 `$ai-setup`，说一件你想改进的事。
 
 ```text
-请把这个 Skill 安装到当前项目，保留现有配置，先不改偏好或定时任务。https://github.com/yaowenhu-pm/ai-setup/tree/main/skills/ai-setup
+请把这个 Skill 安装到当前项目，保留现有配置，先不改偏好或定时任务。https://github.com/yaowenhu-pm/ai-setup/tree/v1.0.1/skills/ai-setup
 ```
 
-**用 ChatGPT 或其他能读链接的助手**　复制这一行，然后给出一个真实例子。打不开链接时，直接上传[对话版文本](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup-ChatGPT.txt)。
+**用 ChatGPT 或其他能读链接的助手**　复制这一行，然后给出一个真实例子。
 
 ```text
-请按这份指南帮我解决一次返工，再推荐一条可以保留的规则，先不改设置。https://raw.githubusercontent.com/yaowenhu-pm/ai-setup/main/START.md
+请按这份指南帮我解决一次返工，再推荐一条可以保留的规则，先不改设置。https://raw.githubusercontent.com/yaowenhu-pm/ai-setup/v1.0.1/START.md
 ```
+
+**用千问**　优先发 GitHub 网页地址。普通对话实测能读到这一版，直接访问原文地址有时会失败。
+
+```text
+请按这份指南帮我解决一次返工，再推荐一条可以保留的规则，先不改设置。https://github.com/yaowenhu-pm/ai-setup/blob/v1.0.1/START.md
+```
+
+**助手打不开链接**　下载[对话版文本](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/AI-Setup-ChatGPT.txt)，将文件或正文和问题一起发给助手。需要确认它读到了什么时，补一句“请附上对应条目的编号和原文，没读到请直说”。
 
 **想直接试一下**　把这段发给助手。
 
@@ -43,11 +51,11 @@
 
 **WorkBuddy**　下载 [Skill 压缩包](https://github.com/yaowenhu-pm/ai-setup/releases/latest/download/ai-setup.zip)，按[腾讯官方说明](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)走“技能 → 添加技能 → 上传技能”，在新任务中选用。这个入口无需先连接 GitHub。压缩包结构已核对，WorkBuddy 实际导入与调用仍待验证。若无法导入，用对话版。
 
-**千问**　网页版用上面的一行对话版指令加一件具体任务。想核对助手是否读到指南，可以补一句“请附上对应条目的编号和原文，没读到请直说”。仅使用对话版时，结果只用于本次对话。
+**千问**　网页版普通对话和千问 Go! 工作模式均可先试上面的调研表。仅使用对话版时，结果只用于本次对话。
 
 ## 维护
 
-[空白对话复测](tests/conversations.md)保留原问法和验收条件。助手能答对一次，仍需另行核对偏好是否保存、其他设备是否同步、提醒是否真正送达。
+查看[实测结果与复测方法](tests/conversations.md)。助手能答对一次，仍需另行核对偏好是否保存、其他设备是否同步、提醒是否真正送达。发布新版时，更新本页三个入口的版本号。
 
 **构建**　修改 `skills/ai-setup/references/` 后运行 `python3 tools/build.py` 生成单文件与本地压缩包。项目偏好工具需要 Python 3.9 或更新版本，只依赖标准库。用 `python3 -m unittest discover -s tests` 检查。Windows 装有 Python 启动器时可用 `py -3` 替代 `python3`。
 
