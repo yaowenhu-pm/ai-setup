@@ -5,7 +5,7 @@ import json
 import re
 
 
-VERSION = "v1.7.0"
+VERSION = "v1.8.0"
 
 
 def build_reader(root: Path, out: Path, *, publish_site=False) -> str:
@@ -51,12 +51,21 @@ def build_reader(root: Path, out: Path, *, publish_site=False) -> str:
     trials = {"try.txt" if i == 1 else f"try-{i}.txt": compact + q
               for i, q in enumerate(questions, 1)}
     tally = Path(__file__).with_name("tally.js").read_text(encoding="utf-8")
-    if "</script" in tally.lower():
+    compare = Path(__file__).with_name("compare.js").read_text(encoding="utf-8")
+    choices = "\n".join(f'<option value="{n}">{n}　{escape(title)}</option>'
+                        for n, title, _ in rules)
+    scores = "\n".join(f"""<fieldset><legend>{side}　{label}</legend>
+<label>最终结果<select id="score{side}" aria-label="{side} 最终结果" autocomplete="off"><option value="">尚未核对</option><option value="yes">可用</option><option value="no">不可用</option></select></label>
+<label>纠正次数<input type="text" inputmode="numeric" autocomplete="off" id="redo{side}" aria-label="{side} 纠正次数" placeholder="选填"></label>
+<label>总耗时（分钟）<input type="text" inputmode="decimal" autocomplete="off" id="time{side}" aria-label="{side} 总耗时（分钟）" placeholder="选填"></label>
+</fieldset>""" for side, label in (("A", "不加偏好"), ("B", "只加一条")))
+    if any("</script" in part.lower() for part in (tally, compare)):
         raise ValueError("Unsafe embedded script")
-    parts = {"TALLY": tally, "TRIAL_FILES": json.dumps(list(trials)), "COMPACT": escape(compact, quote=False), "VERSION": VERSION,
+    parts = {"COMPARE": compare, "CHOICES": choices, "SCORES": scores,
+             "TALLY": tally, "TRIAL_FILES": json.dumps(list(trials)), "COMPACT": escape(compact, quote=False), "VERSION": VERSION,
              "GUIDE": escape(guide, quote=False), "RULES": "\n".join(labels),
              "QIANWEN": escape(prompts[0], quote=False), "EXAMPLES": examples}
-    page = re.sub(r"@(TALLY|TRIAL_FILES|COMPACT|VERSION|GUIDE|RULES|QIANWEN|EXAMPLES)@", lambda m: parts[m[1]], template)
+    page = re.sub(r"@(COMPARE|CHOICES|SCORES|TALLY|TRIAL_FILES|COMPACT|VERSION|GUIDE|RULES|QIANWEN|EXAMPLES)@", lambda m: parts[m[1]], template)
     out.mkdir(parents=True, exist_ok=True)
     (out / "AI-Setup.html").write_bytes(page.encode("utf-8"))
     if publish_site:

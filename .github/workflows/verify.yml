@@ -1,6 +1,14 @@
 name: Verify release
 on:
   workflow_dispatch:
+    inputs:
+      mac:
+        description: 'macOS runner architecture'
+        type: choice
+        default: intel
+        options:
+          - intel
+          - arm64
 
 permissions:
   contents: read
@@ -10,7 +18,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        os:
+          - windows-latest
+          - ubuntu-latest
+          - ${{ inputs.mac == 'arm64' && 'macos-latest' || 'macos-26-intel' }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 6
     steps:
@@ -25,4 +36,5 @@ jobs:
           python3 -B -m unittest discover -s tests -v
           node tests/reader-modes.cjs
           node tests/tally.cjs
+          node tests/workbuddy-check.cjs dist
           git diff --exit-code -- START.md

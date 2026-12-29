@@ -7,6 +7,8 @@ const {webcrypto} = require('node:crypto');
 const {Blob} = require('node:buffer');
 const docs = name => fs.readFileSync(path.join(__dirname, '..', 'docs', name), 'utf8');
 const html = docs('workbuddy-check.html');
+const reader = fs.readFileSync(path.join(__dirname, '..', 'tools', 'reader.py'), 'utf8');
+const version = reader.match(/^VERSION = "(v\d+\.\d+\.\d+)"$/m)[1];
 const script = html.split('<script>')[1].split('</script>')[0];
 const input = () => ({value:'', textContent:'', setAttribute(){}});
 function trialTemplate() {
@@ -62,9 +64,10 @@ function openPage(hash='') {
 }
 
 async function verify() {
-  assert.doesNotMatch(html,/id="(?:project|office)"|v1\.6\.0/);
+  assert.doesNotMatch(html,/id="(?:project|office)"/);
+  assert.deepEqual([...new Set(html.match(/v\d+\.\d+\.\d+/g))], [version]);
   for (const file of ['ai-setup-workbuddy.zip','AI-Setup-WorkBuddy-Project.zip']) {
-    assert.ok(html.includes('/releases/download/v1.7.0/'+file+'"'));
+    assert.ok(html.includes('/releases/download/'+version+'/'+file+'"'));
   }
   for (const hash of ['', '#office', '#project', '#project?source=project&answer=pass']) {
     const page=openPage(hash);
@@ -72,7 +75,8 @@ async function verify() {
     page.checkRoute(route);
     page.hooks.pageshow({persisted:false});
     page.checkRoute(route);
-    assert.match(page.el('record').textContent,/v1\.7\.0 .*回答全部符合 0\/2，调用来源符合 0\/2/s);
+    assert(page.el('record').textContent.startsWith('WorkBuddy · AI Setup ' + version + ' '));
+    assert.match(page.el('record').textContent,/回答全部符合 0\/2，调用来源符合 0\/2/);
     assert.equal(page.writes.length,0);
   }
   const {el,cards,hooks,api,visit,choose,checkRoute,clipboard,writes,location}=openPage();
@@ -146,7 +150,6 @@ async function verify() {
   assert.match(api.identify(tokens[1],'project'),/一致/);
   assert.match(api.identify(tokens[0],'office'),/一致/);
   const change = file => {el('archive').files=[file];return el('archive').onchange();};
-  // The same release archives are reused for v1.7.0.
   if (require.main === module && process.argv[2]) {
     const readFile = name => fs.readFileSync(path.join(process.argv[2],name));
     const office = readFile('ai-setup-workbuddy.zip');
@@ -163,7 +166,7 @@ async function verify() {
       assert.match(result(), /不匹配/);
     }
     choose('office');
-    console.log('Verified correct, swapped and modified v1.7.0 ZIPs for both routes.');
+    console.log('Verified correct, swapped and modified ' + version + ' ZIPs for both routes.');
   }
   await change(new Blob(['wrong']));
   assert.match(el('digest').textContent,/不匹配/);

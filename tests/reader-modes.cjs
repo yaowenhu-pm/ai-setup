@@ -530,6 +530,188 @@ async function testTally() {
   console.log('Verified local totals, draft isolation, invalidation, duplicate handling and exit.');
 }
 
+async function testComparison() {
+  const input = (id, value) => { el(id).value = value; el(id).oninput(); };
+  const verdict = () => el('verdict').textContent;
+  const raw = 'Q-87 先确认内容，再适配甲、乙。\n补充“乙也要写入计划”。请给执行顺序。\n<保留字面值> 𠮷  ';
+  const standard = '验收 S-42：不能提前实施，保留甲和乙。';
+  const score = (a, b) => { choose('scoreA', a); choose('scoreB', b); };
+  const fillResults = () => {
+    score('yes', 'yes');
+    for (const side of ['A', 'B']) {
+      input('redo' + side, '1');
+      input('time' + side, '2.5');
+    }
+    assert.match(verdict(), /短问法/);
+  };
+  const cleared = () => {
+    for (const name of ['score', 'redo', 'time']) {
+      for (const side of ['A', 'B']) assert.equal(el(name + side).value, '', name + side);
+    }
+  };
+  const empty = () => {
+    assert.equal(el('previewA').value + el('previewB').value, '');
+    assert(el('copyA').disabled && el('copyB').disabled);
+  };
+  let copied;
+  clipboard.writeText = async s => { copied = s; };
+  const checkCopy = async (id, expected) => {
+    copied = null;
+    await el(id).onclick();
+    assert.equal(copied, expected, id);
+    assert.doesNotMatch(el('notice').textContent, /Q-87|S-42|保留字面值/);
+    assert.equal(tag.hash, '#compare');
+  };
+
+  visit('task');
+  el('clear').onclick();
+  choose('issue', '04');
+  visit('compare');
+  assert(el('normalTop').hidden && !el('compareTop').hidden && !el('compareBody').hidden);
+  assert.equal(el('compareRule').value, '04');
+  empty();
+  input('taskInput', ' \n\t');
+  empty();
+  input('taskInput', raw);
+  const suffix = '\n\n原问题\n' + raw;
+  const a = el('previewA').value;
+  assert(a.endsWith(suffix));
+  const header = a.slice(0, -suffix.length);
+  assert(header.trim() && !header.includes('Q-87'));
+  input('standardNote', standard);
+  for (const box of boxes) {
+    choose('compareRule', box.value);
+    const rule = box.nextElementSibling.querySelector('span').textContent;
+    const b = header + '\n' + box.value + ' ' + rule + suffix;
+    assert(!a.includes(rule));
+    assert.equal(el('previewA').value, a);
+    // Exactly one added line. In particular 03 must not include the task-only progress checklist.
+    assert.equal(el('previewB').value, b);
+    assert(!el('copyA').disabled && !el('copyB').disabled);
+    await checkCopy('copyA', a);
+    await checkCopy('copyB', b);
+  }
+  const fix = el('fixText').value;
+  assert(fix.trim());
+  assert.doesNotMatch(fix, /Q-87|S-42|保留字面值/);
+  await checkCopy('copyFix', fix);
+  for (const id of ['entry', 'question', 'goPrompt', 'full', 'previewA', 'previewB']) {
+    assert(!el(id).value.includes('S-42'), id);
+  }
+
+  for (const [left, right, expected] of [
+    ['', 'yes', /尚未/], ['yes', '', /尚未/], ['yes', 'yes', /短问法/],
+    ['no', 'yes', /再试/], ['yes', 'no', /原问法/], ['no', 'no', /材料/],
+  ]) {
+    score(left, right);
+    assert.match(verdict(), expected);
+    assert.doesNotMatch(verdict(), /S-42|Q-87/);
+  }
+  score('yes', 'yes');
+  for (const [id, bad] of [
+    ['redoA', '-1'], ['redoB', '0.5'], ['timeA', '-0.5'], ['timeB', 'abc'],
+  ]) {
+    input(id, bad);
+    assert.match(verdict(), /请/);
+    assert.doesNotMatch(verdict(), /短问法|再试|原问法/);
+    input(id, '');
+    assert.match(verdict(), /短问法/);
+  }
+  // A missing duration or count must never win a comparison.
+  input('redoA', '0');
+  input('timeB', '3.5');
+  assert.match(verdict(), /短问法/);
+  assert.match(el('recordText').value, /纠正 0 次　耗时未计/);
+  assert.match(el('recordText').value, /纠正未计　耗时 3.5 分钟/);
+  input('redoB', '2');
+  input('timeA', '4');
+  assert.match(verdict(), /A 少纠正，B 用时短/);
+  input('redoA', '3');
+  assert.match(verdict(), /B 这次少纠正/);
+  assert.doesNotMatch(el('recordText').value,/Q-87|保留字面值|S-42/);
+  await checkFile('saveRecord','AI-Setup-Comparison.txt',el('recordText').value);
+  assert(!el('recordBox').hidden);
+  const createURL = context.URL.createObjectURL;
+  try {
+    context.URL.createObjectURL = () => { throw new Error('No downloads'); };
+    el('saveRecord').onclick();
+    assert(el('recordText').selected && !el('recordBox').hidden);
+    assert.match(el('notice').textContent, /手动复制/);
+  } finally { context.URL.createObjectURL = createURL; }
+  input('redoA', '9007199254740992');
+  assert(el('recordBox').hidden);
+  assert(el('saveRecord').disabled);
+  assert.equal(el('recordText').value, '');
+  fillResults();
+  el('clearScores').onclick();
+  cleared();
+  assert.equal(el('taskInput').value, raw);
+  assert.equal(el('standardNote').value, standard);
+  fillResults();
+  const b = el('previewB').value;
+  input('standardNote', standard + '另查顺序。');
+  cleared();
+  assert.equal(el('previewA').value, a);
+  assert.equal(el('previewB').value, b);
+  fillResults();
+  choose('compareRule', '03');
+  cleared();
+  fillResults();
+  input('taskInput', raw + '修改');
+  cleared();
+  assert(el('previewB').value.endsWith(raw + '修改'));
+  input('taskInput', raw);
+  input('standardNote', standard);
+  fillResults();
+  visit('go');
+  assert(el('compareTop').hidden && el('compareBody').hidden);
+  assert.equal(el('taskInput').value, raw);
+  assert.equal(el('standardNote').value + el('previewA').value + el('previewB').value, '');
+  assert.doesNotMatch(el('entry').value + el('question').value, /Q-87|S-42/);
+  cleared();
+  visit('direct');
+  assert.equal(el('preview').value, raw);
+  assert.equal(el('chosen').textContent, '已选 04');
+  for (const exit of [() => listeners.pagehide(), () => listeners.pageshow({ persisted: true })]) {
+    visit('compare');
+    input('taskInput', raw);
+    input('standardNote', standard);
+    fillResults();
+    exit();
+    cleared();
+    empty();
+    assert.equal(el('recordText').value, '');
+    assert.equal(el('taskInput').value + el('standardNote').value, '');
+  }
+  visit('task');
+  el('clear').onclick();
+  choose('issue', '03');
+  boxes[0].checked = true;
+  input('taskInput', raw);
+  visit('prefs');
+  assert.match(el('compareLink').textContent, /带入本页草稿/);
+  visit('compare');
+  assert.equal(el('compareRule').value, '03');
+  input('standardNote', standard);
+  fillResults();
+  el('clearTask').onclick();
+  cleared();
+  empty();
+  assert.equal(el('taskInput').value + el('standardNote').value, '');
+  assert(el('recordBox').hidden);
+  visit('home');
+  assert.doesNotMatch(el('compareLink').textContent, /草稿/);
+  el('clear').onclick();
+  boxes[0].checked = boxes[2].checked = true;
+  visit('compare');
+  assert.equal(el('compareRule').value, '01');
+  visit('home');
+  el('clear').onclick();
+  visit('compare');
+  assert.equal(el('compareRule').value, '04');
+  console.log('Verified 16 one-rule comparisons, private criteria, verdicts, input changes and exit.');
+}
+
 (async () => {
   await testModes();
   testGo();
@@ -537,5 +719,6 @@ async function testTally() {
   await testRealTask();
   await testComposition();
   await testTally();
+  await testComparison();
   await require('./workbuddy-check.cjs')();
 })().catch(e => { console.error(e); process.exitCode = 1; });

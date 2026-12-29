@@ -17,7 +17,7 @@ header strong small{font:12px system-ui,sans-serif;margin-left:7px}
 header nav a{font-weight:550;text-decoration:none}
 header nav a:hover{text-decoration:underline}
 h1+ p{font-size:17px}
-main>section:first-of-type{border:1px solid #cbdcd8;padding:22px 24px 16px;background:#f0f5f2;border-radius:8px;margin-top:20px}
+#normalTop>section:first-of-type{border:1px solid #cbdcd8;padding:22px 24px 16px;background:#f0f5f2;border-radius:8px;margin-top:20px}
 #assistantRow{margin-top:0}
 #assistantRow h2{margin:0 auto 0 0}
 #hint{min-height:1.7em}
@@ -65,7 +65,7 @@ main>section:first-of-type{border:1px solid #cbdcd8;padding:22px 24px 16px;backg
 #guideLinks a{white-space:nowrap}
 .buttonLink{color:white;background:#11595a;padding:9px 13px;border-radius:5px;text-decoration:none}
 #entry:read-only,#question:read-only,#preview:read-only{color:#2d4347}
-@media(max-width:600px){header nav{gap:10px;font-size:13px}header strong small{display:block;margin-left:0}main>section:first-of-type{padding:14px 12px 10px;margin-top:12px}h1+p{font-size:16px}.row button{white-space:normal}#guideLinks{gap:12px}#guideLinks a{font-size:14px}}
+@media(max-width:600px){header nav{gap:10px;font-size:13px}header strong small{display:block;margin-left:0}#normalTop>section:first-of-type{padding:14px 12px 10px;margin-top:12px}h1+p{font-size:16px}.row button{white-space:normal}#guideLinks{gap:12px}#guideLinks a{font-size:14px}}
 h1{font-size:clamp(26px,5vw,36px);line-height:1.4;margin:22px 0 8px}
 h2{font-size:22px;line-height:1.45;margin:0 0 16px}
 h2 span{color:#984a32;font:italic 18px Georgia,serif;margin-right:14px}
@@ -110,18 +110,52 @@ summary{padding:8px 0;font-weight:600}
   #notice:not(:empty){top:8px;bottom:auto;font-size:14px}
 }
 @media(max-width:370px){header strong small{display:block;margin-left:0}}
+#compareLink{font-weight:650}
+#compareTop,#normalTop{scroll-margin-top:16px}
+#compareTop>.row{justify-content:space-between;gap:6px}
+#compareTop h1{margin:2px 0}
+#compareTop h2,#compareBody h2{margin:0 0 6px}
+#repairCard{margin:16px 0 0;border:1px solid #cbdcd8;border-radius:8px;padding:16px 20px;background:#f0f5f2}
+#repairCard .row{margin-bottom:0}
+#fixText{field-sizing:content;font-size:15px;border:0;padding:0;background:transparent;word-break:normal}
+#compareTop:not([hidden])+#result{margin-top:18px;padding-top:18px}
+#compareBody label,#compareTop label{font-weight:600}
+#compareBody textarea{word-break:normal}
+#standardNote{margin:6px 0 10px}
+#ruleText,#verdict{display:block;border-left:3px solid #11595a;background:#f0f5f2;padding:10px 14px;margin:10px 0;overflow-wrap:anywhere}
+#ruleText{font-size:14px}
+#pairInputs,.scoreCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#pairInputs{margin:14px 0 20px}
+#pairInputs textarea{margin:6px 0 10px;font-size:15px}
+#pairInputs button{width:100%}
+.scoreCards fieldset{min-width:0;padding:10px 14px 14px;border:1px solid #c5d5d3;border-radius:7px}
+.scoreCards legend{font-weight:650;color:#153f43;padding:0 6px}
+.scoreCards label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+.scoreCards label+label{margin-top:8px}
+.scoreCards input,.scoreCards select{color:inherit;font:inherit;font-weight:400;background:white;margin:0;width:55%;height:44px;padding:6px 8px;border:1px solid #b6c9c6;border-radius:5px}
+.scoreCards :disabled{opacity:.55}
+@media(max-width:620px){
+  #pairInputs,.scoreCards{grid-template-columns:1fr}
+  #repairCard{padding:14px}
+  #fixText{min-height:6.4em}
+  @supports not (field-sizing:content){#fixText{min-height:10.2em}}
+  #compareTop h1{font-size:24px}
+  #compareTop>.row a{font-size:14px}
+  #compareTop .row button{font-size:15px;padding:7px}
+}
 </style>
 </head>
 <body>
 <header><strong>AI Setup <small>@VERSION@</small></strong><nav aria-label="使用指南"><a href="https://github.com/yaowenhu-pm/ai-setup/blob/main/docs/guide.md">八个做法</a><a href="https://github.com/yaowenhu-pm/ai-setup/blob/main/tests/field-checks.md">实测记录</a></nav></header>
 <main>
+<div id="normalTop">
 <h1>用 AI，少返工</h1>
 <div class="row" id="actions" role="group" aria-label="用我的问题">
 <button type="button" id="directTask">只发原问题</button>
 <button type="button" id="myTask">偏好和问题</button>
 <button type="button" id="pickPrefs">只发偏好</button>
 </div>
-<nav id="guideLinks" class="note" aria-label="获取指南"><a href="https://yaowenhu.cn/ai-setup/start.txt">给助手的完整指南</a><a href="https://github.com/yaowenhu-pm/ai-setup/releases/download/@VERSION@/AI-Setup.html">下载离线版</a><a href="https://github.com/yaowenhu-pm/ai-setup/releases/download/@VERSION@/AI-Setup.pdf">十页 PDF</a></nav>
+<nav id="guideLinks" class="note" aria-label="获取指南"><a href="#compare" id="compareLink">复盘一次返工</a><a href="https://yaowenhu.cn/ai-setup/start.txt">给助手的完整指南</a><a href="https://github.com/yaowenhu-pm/ai-setup/releases/download/@VERSION@/AI-Setup.html">下载离线版</a><a href="https://github.com/yaowenhu-pm/ai-setup/releases/download/@VERSION@/AI-Setup.pdf">十页 PDF</a></nav>
 <noscript>请启用 JavaScript 使用选择和复制功能，或展开下方的完整对话版手动选取。</noscript>
 <section>
 <div class="row" id="assistantRow">
@@ -198,7 +232,18 @@ summary{padding:8px 0;font-weight:600}
 <div class="row"><button type="button" class="primary" id="calculate">核对明细</button><button type="button" id="fillRows">试用示例</button><button type="button" id="resetRows">清空明细</button></div>
 <output aria-live="polite" id="tallyResult"></output>
 </details>
+</div>
+<div id="compareTop" hidden>
+<div class="row"><h1 id="compareHeading" tabindex="-1">复盘一次返工</h1><a href="#home">返回首页</a></div>
+<section id="repairCard">
+<h2>先修这次</h2>
+<p class="note">发回出错的那段对话。无需贴入聊天记录，改好就可以结束。</p>
+<textarea id="fixText" readonly rows="4" aria-label="纠错请求">请对照我原来的要求、后续补充和你的上次回答，直接交付修正后的完整结果。保留仍有效的要求，明确撤回的不要恢复。材料不足时只问影响交付的关键信息，不猜。遵守我最后指定的输出格式，不改设置，不做外部操作。</textarea>
+<div class="row"><button class="primary" data-copy="fixText" id="copyFix">复制纠错请求</button><button type="button" id="jumpPair">同类问题反复出现？</button></div>
+</section>
+</div>
 <section id="result">
+<div id="normalTitle">
 <h2><span id="stepNumber">03</span>预览要发的话</h2>
 <div class="row" id="settings">
 <div id="composeRow"><label for="compose">发送内容</label>
@@ -207,17 +252,48 @@ summary{padding:8px 0;font-weight:600}
 <select id="scope">
 <option>本次对话</option><option>当前项目</option><option>个人长期偏好</option>
 </select></div></div>
+</div>
+<div id="pairIntro" tabindex="-1" hidden>
+<h2>同题对照</h2>
+<p>先记下什么结果才算可用。用同一助手、同一模型开两个空白对话，各发一份。两份只差一条偏好。</p>
+</div>
 <div id="taskEditor">
 <div class="row"><label for="taskInput">我的问题 <small id="optional">可选</small></label><small id="taskLength"></small><button type="button" id="clearTask" disabled>清空问题</button></div>
 <textarea id="taskInput" rows="4" placeholder="贴入脱敏原稿，再写这次要改什么、希望收到什么结果。" autocomplete="off" spellcheck="false" aria-describedby="taskHelp"></textarea>
 <p id="taskHelp" class="note">请先删去无关私人信息。</p>
 </div>
+<div id="normalBottom">
 <p id="draftNote" class="note" hidden>问题仍在本页，未放入预览。回到“本次对话”，选“偏好和问题”或“只发原问题”可继续编辑。</p>
 <label id="previewLabel" for="preview">将要复制的文字</label>
 <textarea readonly id="preview" rows="6" aria-label="待发送文字预览" autocomplete="off" spellcheck="false"></textarea>
 <p class="note" id="taskWarning" role="status" hidden></p>
 <div class="row"><button class="primary" id="send" data-copy="preview">复制选中的偏好</button><button id="savePrefs">下载偏好 TXT</button><button type="button" id="selectPreview">选中预览</button></div>
 <p class="note">复制后由你决定是否发给助手。想长期保存，先看修改建议，再核对实际写入的内容。不要把一次同意扩展到其他设备。</p>
+<a href="#compare" class="note" id="compareDraft">带着原问题去复盘</a>
+</div>
+<div id="compareBody" hidden>
+<label for="standardNote">验收标准 <small>选填，仅自己核对</small></label>
+<textarea id="standardNote" rows="2" autocomplete="off" spellcheck="false" placeholder="例如，原有两行三列都保留，新增官网列，未知项标待查。"></textarea>
+<div class="row"><label for="compareRule">B 多加哪条</label><select id="compareRule" autocomplete="off">@CHOICES@</select></div>
+<p id="ruleText"></p>
+<p id="emptyPair" class="note">填入原问题后，这里会出现两份可复制的文字。</p>
+<div id="pairInputs" hidden>
+<div><label for="previewA">A　不加偏好</label><textarea readonly id="previewA" rows="6" autocomplete="off" spellcheck="false"></textarea><button class="primary" id="copyA" data-copy="previewA" disabled>复制 A</button></div>
+<div><label for="previewB">B　只加一条</label><textarea readonly id="previewB" rows="6" autocomplete="off" spellcheck="false"></textarea><button class="primary" id="copyB" data-copy="previewB" disabled>复制 B</button></div>
+</div>
+<h2>哪份能用</h2>
+<p class="note">按同一标准看最终结果。首次就能用填 0 次，没记录就留空。时间包括整理、等待、核查和修改。换题、改标准或换偏好会清空两份成绩。</p>
+<div class="scoreCards">
+@SCORES@
+</div>
+<output id="verdict" role="status" aria-live="polite"></output>
+<div id="recordBox" hidden>
+<label for="recordText">对照记录 <small>可手动复制</small></label>
+<textarea id="recordText" readonly rows="6" autocomplete="off" spellcheck="false"></textarea>
+</div>
+<div class="row"><button type="button" id="saveRecord" disabled>下载对照记录</button><button id="clearScores" disabled>清空成绩</button><a href="#home">返回首页</a></div>
+<p class="note">记录只含偏好编号、成绩和本次建议。清空问题会一并清空标准和成绩。网页不读取助手的回答。返回首页时只保留原问题，离开网页会清空输入。一次结果不足以判断长期效果。</p>
+</div>
 </section>
 </main>
 <footer><p>文字与 TXT 在当前浏览器内生成。网址只标识入口，不含问题或选中偏好。清空本页不会删除系统剪贴板、已下载的文件或已发送的消息。本页不代发消息，也不改动偏好或任务。打开外部链接需联网。</p>© 2026 <a href="https://github.com/yaowenhu-pm/ai-setup">yaowenhu-pm · AI Setup</a>　内容采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>，仅限非商业使用。</footer>
@@ -329,12 +405,20 @@ function directQuestion() {
 }
 function preview() {
   clearNotice();
+  if (comparison.isOpen()) {
+    const draft = el('taskInput').value;
+    el('clearTask').disabled = !draft;
+    el('taskLength').textContent = draft ? Array.from(draft).length + ' 字符' : '';
+    comparison.refresh();
+    return;
+  }
   const choices = boxes.filter(box => box.checked);
   el('chosen').textContent = choices.length ? '已选 ' + choices.map(box => box.value).join('、') : '尚未选择偏好';
   const draft = el('taskInput').value;
   const current = el('scope').selectedIndex === 0 && !el('result').hidden;
   const hasText = !!draft.trim();
   const direct = current && directQuestion();
+  el('compareLink').textContent = hasText ? '复盘一次返工（带入本页草稿）' : '复盘一次返工';
   const editing = current && el('compose').value !== 'prefs';
   const task = editing && hasText && !direct;
   el('prefs').hidden = direct || el('result').hidden;
@@ -342,6 +426,7 @@ function preview() {
   el('composeRow').hidden = !current;
   el('optional').hidden = direct;
   el('taskEditor').hidden = !editing;
+  el('compareDraft').hidden = !editing || !hasText;
   el('draftNote').hidden = editing || !hasText || el('result').hidden;
   el('taskHelp').textContent = direct
     ? '仅复制下方预览中的原文，不加规则或工具限制。请先删去无关私人信息。'
@@ -429,6 +514,7 @@ function eraseTask() {
   preview();
 }
 el('clearTask').onclick = () => {
+  if (comparison.isOpen()) el('standardNote').value = '';
   eraseTask();
   el('taskInput').focus();
 };
@@ -446,7 +532,7 @@ function showTally() {
 }
 el('checkRows').onclick = () => { setRoute('check'); showTally(); };
 el('tally').ontoggle = () => {
-  if (el('tally').hidden) return;
+  if (el('tally').hidden || comparison.isOpen()) return;
   if (el('tally').open) setRoute('check');
   else if (location.hash === '#check') setRoute(el('scope').selectedIndex ? 'prefs' : el('compose').value);
 };
@@ -475,6 +561,7 @@ el('resetRows').onclick = clearRows;
 function resetPrivateFields() {
   eraseTask();
   clearRows();
+  comparison.reset();
 }
 // Remove both editable and derived text before a page can enter the back/forward cache.
 window.addEventListener('pagehide', resetPrivateFields);
@@ -585,8 +672,10 @@ async function copy(id) {
   }
   // A successful write does not verify what the destination will paste.
   // Do not request clipboard read access. Give the reader a visible cross-check.
-  const lines = id === 'preview' ? [] : value.trim().split('\n');
-  const check = id === 'preview' && directQuestion() ? '原问题'
+  const pair = id === 'previewA' || id === 'previewB';
+  const lines = pair || id === 'preview' ? [] : value.trim().split('\n');
+  const check = pair ? '对照 ' + id.slice(-1)
+    : id === 'preview' && directQuestion() ? '原问题'
     : id === 'preview' ? '偏好 ' + selectedIds().join('、') + '（' + (includesTask() ? '含本次问题' : ['本次对话', '当前项目', '个人长期偏好'][el('scope').selectedIndex]) + '）'
     : id === 'question' && !el('useText').hidden ? '网址末尾“' + trialFiles[el('example').selectedIndex] + '”'
     : id === 'question' ? '题目开头“' + lines[lines.length - 1].slice(0, 12) + '…”'
@@ -595,10 +684,22 @@ async function copy(id) {
     : '原文已选中，请长按复制或按 Command + C、Ctrl + C。');
 }
 document.querySelectorAll('[data-copy]').forEach(button => button.onclick = () => copy(button.dataset.copy));
+@COMPARE@
+el('jumpPair').onclick = () => {
+  el('pairIntro').focus({preventScroll: true});
+  el('pairIntro').scrollIntoView({block: 'start'});
+};
 function pickFromLink() {
   const routes = new Map([['#chatgpt', 'ChatGPT'], ['#codex', 'Codex'], ['#workbuddy', 'WorkBuddy'],
     ['#project', 'WorkBuddy'], ['#qianwen', '千问'], ['#go', '千问']]);
   const tag = location.hash;
+  const comparing = tag === '#compare';
+  el('pairIntro').hidden = !comparing;
+  comparison.show(comparing);
+  if (comparing) {
+    preview();
+    return;
+  }
   if (routes.has(tag)) {
     el('platform').value = routes.get(tag);
     el('mode').selectedIndex = Number(tag === '#go');
@@ -611,6 +712,10 @@ function pickFromLink() {
   if (tag === '#check') el('mode').selectedIndex = 0;
   platform();
   if (tag === '#check') showTally();
+  if (tag === '#home') {
+    switchPlatform();
+    el('normalTop').scrollIntoView({block: 'start'});
+  }
 }
 function chooseContent(mode) {
   el('mode').selectedIndex = 0;
@@ -621,7 +726,7 @@ function chooseContent(mode) {
   el(mode === 'direct' ? 'result' : 'prefs').scrollIntoView({block: 'start'});
 }
 el('trial').ontoggle = () => {
-  if (el('trial').open) platform();
+  if (el('trial').open && !comparison.isOpen()) platform();
 };
 el('switchChat').onclick = el('pickPrefs').onclick = () => chooseContent('prefs');
 el('directTask').onclick = () => chooseContent('direct');

@@ -67,3 +67,24 @@ class TaskReader(unittest.TestCase):
         self.assertNotRegex(scripts, r"\b(?:innerHTML|outerHTML|insertAdjacentHTML|localStorage|"
                                      r"sessionStorage|indexedDB|sendBeacon|XMLHttpRequest|WebSocket)\b"
                                      r"|\bfetch\s*\(|clipboard\s*\.\s*read(?:Text)?\b|document\.cookie")
+
+    def test_compare_route_and_private_defaults(self):
+        self.assertNotIn("compare", {v.get("id") for _, v in self.tags})
+        self.assertIn('href="#compare"', self.page)
+        for name in ("README.md", "docs/guide.md", "docs/platforms.md"):
+            self.assertIn("https://yaowenhu.cn/ai-setup/#compare",
+                          (ROOT / name).read_text(encoding="utf-8"))
+        for field in ("standardNote", "previewA", "previewB", "recordText",
+                      "timeA", "timeB", "scoreA", "scoreB", "redoA", "redoB"):
+            attrs, = [v for _, v in self.tags if v.get("id") == field]
+            self.assertEqual(attrs["autocomplete"], "off", field)
+            if field.startswith("preview") or field == "recordText":
+                self.assertIn("readonly", attrs)
+
+    def test_compare_choices_match_numbered_preferences(self):
+        choices = self.page.split('id="compareRule"')[1].split("</select>")[0]
+        names = re.findall(r'<option value="(\d\d)">([^<]+)</option>', choices)
+        source = ROOT / "skills/ai-setup/references/preferences.md"
+        titles = re.findall(r"^(\d\d)\. \*\*(.+?)\*\*", source.read_text(encoding="utf-8"), re.M)
+        self.assertEqual(names, [(n, n + "　" + title) for n, title in titles])
+        self.assertEqual(len(names), 16)
